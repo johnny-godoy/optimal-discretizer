@@ -10,6 +10,7 @@ from optimal_discretizer.core.exceptions import (
     OptimalDiscretizerError,
     ParameterRangeError,
     ScorerError,
+    ValueOverflowError,
 )
 
 
@@ -20,6 +21,12 @@ def test_empty_input_error_names_the_input() -> None:
 def test_non_finite_value_error_names_the_input_and_the_count() -> None:
     assert str(NonFiniteValueError(name="values", count=2)) == (
         "values holds 2 value(s) that are NaN or infinite; remove or impute them before clustering"
+    )
+
+
+def test_value_overflow_error_names_the_input() -> None:
+    assert str(ValueOverflowError(name="values")) == (
+        "values are too large: the sum of their squares overflows float64; divide them by a constant before clustering"
     )
 
 
@@ -39,6 +46,7 @@ def test_parameter_range_error_names_the_range() -> None:
         InputShapeError(name="values", expected=1, actual=2),
         ParameterRangeError(name="n_bins", value=0, allowed="at least 1"),
         ScorerError("unknown scorer"),
+        ValueOverflowError(name="values"),
     ],
 )
 def test_every_error_is_a_value_error_of_the_package(error: OptimalDiscretizerError) -> None:
