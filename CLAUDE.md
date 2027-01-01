@@ -22,6 +22,7 @@ just mutate          # cosmic-ray on the lines that changed since origin/main; C
 just docs            # build the docs as CI does: strict, and it fails on a docstring warning
 just changelog       # add a changelog fragment
 just proofs          # check the Lean proofs; needs elan, see .claude/rules/proofs.md
+just rust            # test the Rust crates and build their docs; `just verus` and `just translate` need the tools of rust/README.md
 uv run python -m scripts.check_abstractions --search error base     # find a shared contract before you add one
 ```
 </commands>
@@ -39,6 +40,10 @@ package through its own finder, which beartype and import-linter cannot see, so 
 `scripts/lint_imports.py` load the Python modules from `src` (`scripts/editable_imports.py`). The kernel is outside the
 coverage and mutation tools; `tests/unit/optimal_discretizer/domain/test_clustering.py` checks it against a plain dynamic
 program, and `proofs/OptimalDiscretizerProofs/KMeans1D/` models it. Change the kernel, the model and the paper together.
+
+`rust/` holds a Rust version of the kernel, which the package does not run (`docs/plans/rust-kernel.md`). Aeneas
+translates it to `proofs/OptimalDiscretizerProofs/Kernels/Rust.lean`, and the translation records line numbers, so run
+`just translate` after each edit of `rust/kernels`, also a comment. Read `rust/README.md` before you change it.
 </layout>
 
 <conventions>
