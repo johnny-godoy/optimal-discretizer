@@ -5,3 +5,6 @@ import OptimalDiscretizerProofs.KMeans1D.Contiguity
 import OptimalDiscretizerProofs.KMeans1D.Model
 import OptimalDiscretizerProofs.KMeans1D.Optimality
 import OptimalDiscretizerProofs.KMeans1D.Axioms
+import OptimalDiscretizerProofs.Kernels.Rust
+import OptimalDiscretizerProofs.Kernels.Smawk
+import OptimalDiscretizerProofs.Kernels.Axioms
