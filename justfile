@@ -48,6 +48,19 @@ docs-serve:
 changelog:
     uv run --frozen scriv create
 
+# Test the Rust crates of rust/, and build their docs with each warning an error. `just check` runs rustfmt and clippy.
+rust:
+    cargo test --workspace --locked
+    RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
+
+# Prove the contracts of rust/guards. Needs `cargo-verus` on the path; see rust/README.md.
+verus:
+    cargo verus verify --package optimal-discretizer-guards --locked
+
+# Translate rust/kernels to Lean. Needs Charon and Aeneas; see proofs/README.md.
+translate:
+    proofs/translate.sh
+
 # Check the Lean proofs. Needs elan; see proofs/README.md.
 proofs:
     cd proofs && lake build
