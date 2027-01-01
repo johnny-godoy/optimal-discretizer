@@ -9,6 +9,7 @@ this directory are in `.claude/rules/proofs.md`.
 | Topic | Claim | Lean | Paper |
 | --- | --- | --- | --- |
 | `KMeans1D` | `optimal_starts` returns a partition whose cost is at most the k-means objective of every clustering of the sorted values, in exact arithmetic: SMAWK, the dynamic program, total monotonicity and contiguity. | `OptimalDiscretizerProofs/KMeans1D/` | `papers/kmeans-1d/paper.typ` |
+| `Kernels` | The Rust function `smawk` of `rust/kernels` finds the leftmost minimum of each row of a totally monotone matrix, and it does not fail on `f64`. The package does not run this code. | `OptimalDiscretizerProofs/Kernels/` | None |
 
 ## Layout
 
@@ -17,9 +18,12 @@ this directory are in `.claude/rules/proofs.md`.
 - `OptimalDiscretizerProofs/<Topic>/` holds the Lean files of a topic, with `Axioms.lean`, which prints the axioms of the main
   theorems.
 - `OptimalDiscretizerProofs.lean` imports every topic file.
+- `OptimalDiscretizerProofs/Kernels/Rust.lean` is the translation of `rust/kernels`. Do not edit it: `translate.sh` writes it.
+- `vendor/aeneas/` holds the Lean library that the translation imports (`vendor/aeneas/README.md`).
 - `papers/style.typ` is the Typst style that all papers share. `papers/<topic>/paper.typ` is the paper of a topic.
 
-CI runs `lake build` when the Lean files or the pins change (`.github/workflows/proofs.yml`).
+CI runs `lake build` and translates `rust/kernels` again when the Lean files, the pins or the Rust kernel change
+(`.github/workflows/proofs.yml`).
 
 ## Check the proofs
 
@@ -29,6 +33,15 @@ release of `lean-toolchain` from the Lean release page and put its `bin` directo
 source: it takes hours. The build must
 end with `Build completed successfully`. Each `#print axioms` line may list only `propext`, `Classical.choice` and
 `Quot.sound`.
+
+## Translate the Rust kernel
+
+Build Charon and Aeneas with [Nix](https://nixos.org/), at the commit of the vendored library:
+
+```bash
+nix build "github:michaeljancsy/aeneas/$(cat proofs/vendor/aeneas/COMMIT)#aeneas" --out-link aeneas
+CHARON="$PWD/aeneas/bin/charon" AENEAS="$PWD/aeneas/bin/aeneas" just translate
+```
 
 ## Build a paper
 
