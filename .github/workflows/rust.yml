@@ -1,0 +1,68 @@
+name: Rust
+
+# The Rust code of rust/. prek runs rustfmt and clippy on every pull request, and proofs.yml checks the Lean proofs.
+#   cargo test + doc:  the tests of the crates, and rustdoc with each warning an error.
+#   verus:             prove the contracts of rust/guards.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "rust/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/rust.yml"
+  pull_request:
+    paths:
+      - "rust/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/rust.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cargo:
+    name: cargo test + doc
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the crates
+        run: cargo test --workspace --locked
+      - name: Build the docs of the crates
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --no-deps --locked
+
+  verus:
+    name: verus
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Verus
+        # The release archive holds cargo-verus, the verifier and the z3 that the release was tested with. Its Rust is
+        # the one of rust-toolchain.toml, and its vstd is the one of rust/guards/Cargo.toml. Move the three together.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERUS_RELEASE: 0.2026.12.06.d8ac11a
+        run: |
+          gh release download "release/$VERUS_RELEASE" --repo verus-lang/verus --pattern '*x86-linux.zip' \
+            --dir "$RUNNER_TEMP/verus"
+          unzip -q "$RUNNER_TEMP"/verus/*.zip -d "$RUNNER_TEMP/verus"
+          dirname "$(find "$RUNNER_TEMP/verus" -name cargo-verus -type f | head -n 1)" >> "$GITHUB_PATH"
+      - name: Prove the contracts of rust/guards
+        # cargo-verus exits with an error for a contract that it cannot prove.
+        run: cargo verus verify --package optimal-discretizer-guards --locked
