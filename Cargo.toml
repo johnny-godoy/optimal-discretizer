@@ -1,0 +1,45 @@
+# The Rust code of optimal-discretizer. rust/kernels holds the kernel, which Charon and Aeneas translate to Lean for the
+# proofs of proofs/. rust/guards holds the check of its inputs, whose contract Verus proves.
+[workspace]
+members = ["rust/guards"]
+resolver = "2"
+
+[profile.release]
+# One codegen unit and link-time optimization give the smallest and fastest module. The build stays short.
+codegen-units = 1
+lto = true
+
+# The lints of every crate. Each group is on, and each crate takes the table with `[lints] workspace = true`.
+[workspace.lints.rust]
+# The proofs (Verus and Lean) assume safe Rust.
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+# Lints of the restriction group, which clippy turns off by default. Each one carries a rule of the Python code.
+# A workaround needs a written reason (.claude/rules/prek-and-ignores.md).
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+# A name says what the value is (.claude/rules/naming.md). clippy.toml lists the banned names.
+min_ident_chars = "warn"
+# A library does not write to the console, and domain code does no I/O (.claude/rules/architecture.md).
+dbg_macro = "warn"
+print_stderr = "warn"
+print_stdout = "warn"
+# A failure is a Result with a message, not a panic. A crate that cannot follow a lint says why with an `expect`.
+arithmetic_side_effects = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+unwrap_used = "warn"
+# A conversion with `as` can lose bits without a sign. Use `From` or `TryFrom`.
+as_conversions = "warn"
+missing_docs_in_private_items = "warn"

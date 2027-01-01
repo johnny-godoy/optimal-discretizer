@@ -1,0 +1,20 @@
+[package]
+name = "optimal-discretizer-guards"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "The input check of the kernel of optimal-discretizer, with a contract that Verus proves"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# vstd holds the contract syntax of Verus. A plain build erases the contracts, so the package runs the same code that
+# Verus proves. The version is the vstd of the Verus release 0.2026.12.06.d8ac11a.
+vstd = "=0.0.0-2026-12-06-0432"
+
+[package.metadata.verus]
+verify = true
+
+[lints]
+workspace = true

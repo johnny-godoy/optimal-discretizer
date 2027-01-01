@@ -40,6 +40,9 @@ venv/
 # Built documentation
 site/
 
+# Rust (rust/)
+/target/
+
 # Lean (proofs/)
 proofs/.lake/
 proofs/papers/**/*.pdf
