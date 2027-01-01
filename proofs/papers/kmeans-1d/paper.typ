@@ -257,7 +257,7 @@ holds only `propext`, `Classical.choice` and `Quot.sound`, and the build reports
 
 == Versions and commit
 
-The proof is checked at commit `72ae0ab` of `johnny-godoy/optimal-discretizer`, with Lean `v4.35.0`
+The proof is checked at commit `cc8c270` of `johnny-godoy/optimal-discretizer`, with Lean `v4.35.0`
 (`proofs/lean-toolchain`) and Mathlib `v4.35.0` (`proofs/lakefile.toml`, `proofs/lake-manifest.json`).
 
 == Commands from a clean clone
@@ -269,13 +269,13 @@ lake exe cache get   # download the Mathlib cache; do not build Mathlib from sou
 lake build
 ```
 
-The expected output has nine lines of the first form below, one for each main theorem, then three lines for the
+The expected output has nine lines of the first form below, one for each main theorem, then six lines for the
 theorems about the Rust kernel, and this last line:
 
 ```text
 info: OptimalDiscretizerProofs/KMeans1D/Axioms.lean:11:0: '...' depends on axioms:
   [propext, Classical.choice, Quot.sound]
-Build completed successfully (9331 jobs).
+Build completed successfully (9335 jobs).
 ```
 
 == Statements and theorems
