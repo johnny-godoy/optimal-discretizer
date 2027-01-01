@@ -43,6 +43,24 @@ class NonFiniteValueError(OptimalDiscretizerError, ValueError):
         )
 
 
+class ValueOverflowError(OptimalDiscretizerError, ValueError):
+    """An input holds finite values that are so large that the sum of their squares overflows float64."""
+
+    def __init__(self, name: str) -> None:
+        """Build the message from the name of the input.
+
+        Parameters
+        ----------
+        name: str
+            The name of the input.
+
+        """
+        super().__init__(
+            f"{name} are too large: the sum of their squares overflows float64; "
+            "divide them by a constant before clustering",
+        )
+
+
 class InputShapeError(OptimalDiscretizerError, ValueError):
     """An input has the wrong number of dimensions."""
 

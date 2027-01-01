@@ -8,6 +8,7 @@ from optimal_discretizer.core.exceptions import (
     OptimalDiscretizerError,
     ParameterRangeError,
     ScorerError,
+    ValueOverflowError,
 )
 
 __all__ = [
@@ -18,4 +19,5 @@ __all__ = [
     "OptimalDiscretizerError",
     "ParameterRangeError",
     "ScorerError",
+    "ValueOverflowError",
 ]

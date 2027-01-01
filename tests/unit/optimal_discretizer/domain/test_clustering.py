@@ -6,6 +6,8 @@ with a search over every contiguous partition.
 """
 
 import itertools
+import math
+import sys
 import time
 import tracemalloc
 
@@ -21,6 +23,7 @@ from optimal_discretizer.core.exceptions import (
     InputShapeError,
     NonFiniteValueError,
     ParameterRangeError,
+    ValueOverflowError,
 )
 from optimal_discretizer.domain.clustering import kmeans_1d
 
@@ -195,6 +198,48 @@ def test_integer_input_is_converted() -> None:
 def test_a_value_that_is_not_finite_is_rejected(bad_value: float) -> None:
     with pytest.raises(NonFiniteValueError, match="1 value"):
         kmeans_1d([1.0, bad_value, 3.0], 2)
+
+
+# The limits of the sums that the kernel computes for two values.
+_LARGEST_DIFFERENCE = math.sqrt(sys.float_info.max) / 4
+_LARGEST_MAGNITUDE = sys.float_info.max / 4
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        # Guard: the squares overflowed, and the result was the partition [0, 1] with no error.
+        [-1e200, -1e200, 1e200, 1e200],
+        [0.0, math.nextafter(_LARGEST_DIFFERENCE, math.inf)],
+        [math.nextafter(-_LARGEST_DIFFERENCE, -math.inf), 0.0],
+        [math.nextafter(_LARGEST_MAGNITUDE, math.inf)] * 2,
+        [math.nextafter(-_LARGEST_MAGNITUDE, -math.inf)] * 2,
+        [-sys.float_info.max, sys.float_info.max],
+    ],
+)
+def test_values_whose_squares_or_sums_overflow_are_rejected(values: list[float]) -> None:
+    with pytest.raises(ValueOverflowError, match="values are too large"):
+        kmeans_1d(values, 2)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [0.0, _LARGEST_DIFFERENCE],
+        [-_LARGEST_DIFFERENCE, 0.0],
+        [_LARGEST_MAGNITUDE] * 2,
+        [-_LARGEST_MAGNITUDE] * 2,
+    ],
+)
+def test_values_at_the_overflow_limit_are_clustered(values: list[float]) -> None:
+    clustering = kmeans_1d(values, 2)
+    assert clustering.centroids.tolist() == values
+    assert clustering.inertia == pytest.approx(0.0, abs=0.0)
+
+
+def test_large_groups_below_the_overflow_limit_are_separated() -> None:
+    clustering = kmeans_1d([-1e150, 1e150, -1.1e150, 1.1e150, 1.2e150], 2)
+    assert clustering.labels.tolist() == [0, 1, 0, 1, 1]
 
 
 def test_two_dimensional_input_is_rejected() -> None:

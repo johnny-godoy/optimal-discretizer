@@ -7,6 +7,9 @@ Clustering in 1D" (arXiv:1701.07204), with SMAWK for each layer. ``proofs/papers
 exact arithmetic, that the result is a global minimum of the k-means objective. The proof does not cover floating point.
 """
 
+import math
+import sys
+
 import attrs
 import numpy as np
 import numpy.typing as npt
@@ -16,8 +19,14 @@ from optimal_discretizer.core.exceptions import (
     InputShapeError,
     NonFiniteValueError,
     ParameterRangeError,
+    ValueOverflowError,
 )
 from optimal_discretizer.domain.optimal_partition import optimal_starts
+
+# The kernel adds the n values, and it squares the sum of the distances of an interval from the mean. The first sum is
+# at most n * max(|value|), and the second sum is at most n * (max - min). The factor 2 leaves room for rounding.
+_LARGEST_SUM = sys.float_info.max / 2
+_LARGEST_SUM_TO_SQUARE = math.sqrt(sys.float_info.max) / 2
 
 
 @attrs.frozen
@@ -61,6 +70,8 @@ def _checked_values(values: npt.ArrayLike) -> npt.NDArray[np.float64]:
         If the input has no values.
     NonFiniteValueError
         If a value is NaN or infinite.
+    ValueOverflowError
+        If the sums of the kernel can overflow.
 
     """
     array = np.ascontiguousarray(values, dtype=np.float64)
@@ -71,6 +82,12 @@ def _checked_values(values: npt.ArrayLike) -> npt.NDArray[np.float64]:
     non_finite_count = int(np.count_nonzero(~np.isfinite(array)))
     if non_finite_count:
         raise NonFiniteValueError(name="values", count=non_finite_count)
+    # A product of two Python floats that overflows is infinite, with no error and no warning.
+    smallest, largest = float(array.min()), float(array.max())
+    largest_sum = array.size * max(-smallest, largest)
+    largest_distance_sum = array.size * (largest - smallest)
+    if largest_sum > _LARGEST_SUM or largest_distance_sum > _LARGEST_SUM_TO_SQUARE:
+        raise ValueOverflowError(name="values")
     return array
 
 
@@ -83,7 +100,8 @@ def kmeans_1d(values: npt.ArrayLike, n_clusters: int) -> Clustering1D:
     Parameters
     ----------
     values: array-like of shape (n_samples,)
-        Finite numbers. They need not be sorted.
+        Finite numbers. They need not be sorted. ``n_samples`` times the difference of the largest and the smallest
+        value must be below about 6e153, because the algorithm squares it. Larger values raise ``ValueOverflowError``.
     n_clusters: int
         The number of clusters, between 1 and ``n_samples``.
 

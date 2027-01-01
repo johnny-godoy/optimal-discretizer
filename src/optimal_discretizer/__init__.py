@@ -19,6 +19,7 @@ from optimal_discretizer.core import (  # ruff: ignore[module-import-not-at-top-
     OptimalDiscretizerError,
     ParameterRangeError,
     ScorerError,
+    ValueOverflowError,
 )
 from optimal_discretizer.domain import (  # ruff: ignore[module-import-not-at-top-of-file] -- the beartype hook must run first
     SCORERS,
@@ -58,6 +59,7 @@ __all__ = [
     "ParameterRangeError",
     "ScorerError",
     "SecondDifferenceSelector",
+    "ValueOverflowError",
     "__version__",
     "centroids_to_edges",
     "kmeans_1d",
