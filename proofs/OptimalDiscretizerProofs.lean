@@ -7,4 +7,6 @@ import OptimalDiscretizerProofs.KMeans1D.Optimality
 import OptimalDiscretizerProofs.KMeans1D.Axioms
 import OptimalDiscretizerProofs.Kernels.Rust
 import OptimalDiscretizerProofs.Kernels.Smawk
+import OptimalDiscretizerProofs.Kernels.SmawkChoice
+import OptimalDiscretizerProofs.Kernels.Program
 import OptimalDiscretizerProofs.Kernels.Axioms
