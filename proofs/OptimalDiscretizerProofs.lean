@@ -9,4 +9,5 @@ import OptimalDiscretizerProofs.Kernels.Rust
 import OptimalDiscretizerProofs.Kernels.Smawk
 import OptimalDiscretizerProofs.Kernels.SmawkChoice
 import OptimalDiscretizerProofs.Kernels.Program
+import OptimalDiscretizerProofs.Kernels.OptimalStarts
 import OptimalDiscretizerProofs.Kernels.Axioms
