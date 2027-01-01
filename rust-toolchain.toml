@@ -1,0 +1,6 @@
+# The one Rust toolchain of the repository: clippy and rustfmt of a pinned release give the same findings on every
+# machine. It is the toolchain of the Verus release that .github/workflows/rust.yml installs, so move both together.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"
