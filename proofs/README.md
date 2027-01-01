@@ -9,7 +9,7 @@ this directory are in `.claude/rules/proofs.md`.
 | Topic | Claim | Lean | Paper |
 | --- | --- | --- | --- |
 | `KMeans1D` | `optimal_starts` returns a partition whose cost is at most the k-means objective of every clustering of the sorted values, in exact arithmetic: SMAWK, the dynamic program, total monotonicity and contiguity. | `OptimalDiscretizerProofs/KMeans1D/` | `papers/kmeans-1d/paper.typ` |
-| `Kernels` | The Rust function `smawk` of `rust/kernels` finds the leftmost minimum of each row of a totally monotone matrix, and it does not fail on `f64`. The package does not run this code. | `OptimalDiscretizerProofs/Kernels/` | None |
+| `Kernels` | The Rust function `optimal_starts` of `rust/kernels` returns a partition whose cost is at most the k-means objective of every clustering of the sorted values, in exact arithmetic. It does not fail on `f64`. The package does not run this code. | `OptimalDiscretizerProofs/Kernels/` | None |
 
 ## Layout
 

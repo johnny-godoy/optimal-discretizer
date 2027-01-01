@@ -11,10 +11,10 @@
 //! The matrix of layer `layer` has the rows and the columns `layer .. value_count`. Its entry is the sum above for
 //! `column <= row`, and infinity for `column > row`. SMAWK finds the leftmost minimum of each row of that matrix.
 //!
-//! The code is generic over `Scalar`, so one translation to Lean covers each type of number. The Lean theorems
-//! `smawk_leftmost` and `smawk_float_total` of `proofs/OptimalDiscretizerProofs/Kernels/Smawk.lean` cover the function
-//! `smawk`: it finds the leftmost minima in a linear order, and it does not fail on `f64`. No theorem covers the other
-//! functions of this file.
+//! The code is generic over `Scalar`, so one translation to Lean covers each type of number. Two Lean theorems of
+//! `proofs/OptimalDiscretizerProofs/Kernels/Optimality.lean` cover the function `optimal_starts`. With real numbers, no
+//! clustering of the values costs less than the result (`optimal_starts_optimal`). With `f64`, the function does not
+//! fail (`optimal_starts_float_total`). No theorem bounds the rounding error of `f64`.
 //!
 //! Keep each function in the subset that Aeneas accepts: loops with indices, slices and `Vec`, and no early return
 //! inside a loop.

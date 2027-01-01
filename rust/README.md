@@ -6,7 +6,7 @@ this code: it runs the Cython kernel `src/optimal_discretizer/domain/optimal_par
 
 | Crate | Content | Proof |
 | --- | --- | --- |
-| `kernels` | `optimal_starts`: the dynamic program, with SMAWK for each layer. | Charon and Aeneas translate the crate to `proofs/OptimalDiscretizerProofs/Kernels/Rust.lean`. Lean theorems cover the function `smawk` (`Kernels/Smawk.lean`). No theorem covers the other functions. |
+| `kernels` | `optimal_starts`: the dynamic program, with SMAWK for each layer. | Charon and Aeneas translate the crate to `proofs/OptimalDiscretizerProofs/Kernels/Rust.lean`. `Kernels/Optimality.lean` proves that the result is optimal in exact arithmetic, and that the function does not fail on `f64`. No theorem bounds the rounding error. |
 | `guards` | `check_shapes`: accepts exactly the sizes that the kernel can use. | Verus proves the contract of the function. |
 
 Aeneas covers the kernel, because its theorem needs the mathematics of Mathlib. Verus covers the guard, because its
