@@ -54,7 +54,8 @@ theorem not_isLeftmostMin_of_better {M : ℕ → ℕ → α} {r : ℕ} {S : List
   · exact absurd (hc.2.2 d hd hlt) (not_lt.2 hle)
 
 /-- One step of the search for the first strict minimum: the code replaces the best column only on `<`. -/
-def argminStep (M : ℕ → ℕ → α) (r best c : ℕ) : ℕ := if M r c < M r best then c else best
+def argminStep {β : Type*} [LT β] [DecidableLT β] (M : ℕ → ℕ → β) (r best c : ℕ) : ℕ :=
+  if M r c < M r best then c else best
 
 theorem argminStep_isLeftmostMin {M : ℕ → ℕ → α} {r : ℕ} {A : List ℕ} {best c : ℕ}
     (h : IsLeftmostMin M r A best) (hlt : ∀ a ∈ A, a < c) :
@@ -94,7 +95,7 @@ theorem foldl_argminStep_isLeftmostMin (M : ℕ → ℕ → α) (r : ℕ) :
     simpa using this
 
 /-- The first strict minimum of a list, as the scans of the code compute it. -/
-def leftmostMin (M : ℕ → ℕ → α) (r : ℕ) : List ℕ → ℕ
+def leftmostMin {β : Type*} [LT β] [DecidableLT β] (M : ℕ → ℕ → β) (r : ℕ) : List ℕ → ℕ
   | [] => 0
   | c :: cs => cs.foldl (argminStep M r) c
 
@@ -129,17 +130,17 @@ def rowAt (rows : List ℕ) (p : ℕ) : ℕ := rows.getD p 0
 
 /-- The `while` loop of REDUCE: pop the top `t` of the stack `t :: s` while the new column `c` is strictly better in
 the row of the position of `t`, which is `rows[kept_count - 1] = rowAt rows s.length`. -/
-def popWhile (M : ℕ → ℕ → α) (rows : List ℕ) (c : ℕ) : List ℕ → List ℕ
+def popWhile {β : Type*} [LT β] [DecidableLT β] (M : ℕ → ℕ → β) (rows : List ℕ) (c : ℕ) : List ℕ → List ℕ
   | [] => []
   | t :: s => if M (rowAt rows s.length) c < M (rowAt rows s.length) t then popWhile M rows c s else t :: s
 
 /-- One column of REDUCE: pop, then push the column if the stack has fewer entries than there are rows. -/
-def reduceStep (M : ℕ → ℕ → α) (rows stack : List ℕ) (c : ℕ) : List ℕ :=
+def reduceStep {β : Type*} [LT β] [DecidableLT β] (M : ℕ → ℕ → β) (rows stack : List ℕ) (c : ℕ) : List ℕ :=
   if (popWhile M rows c stack).length < rows.length then c :: popWhile M rows c stack
   else popWhile M rows c stack
 
 /-- REDUCE: the kept columns, in increasing order (the code's array `kept`). -/
-def reduce (M : ℕ → ℕ → α) (rows cols : List ℕ) : List ℕ :=
+def reduce {β : Type*} [LT β] [DecidableLT β] (M : ℕ → ℕ → β) (rows cols : List ℕ) : List ℕ :=
   (cols.foldl (reduceStep M rows) []).reverse
 
 /-- The order of the stack, top first: each column is no better than the column below it, in every row above its
@@ -395,7 +396,7 @@ theorem getLastD_spec {l : List ℕ} (h : l.Pairwise (· < ·)) (hne : l ≠ [])
 /-- The inner loop of INTERPOLATE. `ks` holds the kept columns from the current position on, and `best` is the best
 column so far. The loop moves right until the column `stop`, and it replaces `best` only on a strictly smaller
 entry. It returns the best column and the columns from `stop` on, which is the next start position. -/
-def scan (M : ℕ → ℕ → α) (r stop best : ℕ) : List ℕ → ℕ × List ℕ
+def scan {β : Type*} [LT β] [DecidableLT β] (M : ℕ → ℕ → β) (r stop best : ℕ) : List ℕ → ℕ × List ℕ
   | [] => (best, [])
   | [k] => (best, [k])
   | k :: k' :: ks => if k = stop then (best, k :: k' :: ks) else scan M r stop (argminStep M r best k') (k' :: ks)
@@ -446,7 +447,8 @@ theorem scan_spec (M : ℕ → ℕ → α) (r stop : ℕ) :
 
 /-- INTERPOLATE: for each row at an even position, scan from the current position to the leftmost minimum of the
 next row, which the recursion found, or to the last kept column for the last row. -/
-def interp (M : ℕ → ℕ → α) (f : ℕ → ℕ) (lastCol : ℕ) : List ℕ → List ℕ → (ℕ → ℕ) → (ℕ → ℕ)
+def interp {β : Type*} [LT β] [DecidableLT β] (M : ℕ → ℕ → β) (f : ℕ → ℕ) (lastCol : ℕ) :
+    List ℕ → List ℕ → (ℕ → ℕ) → (ℕ → ℕ)
   | [], _, g => g
   | [r], ks, g => Function.update g r (scan M r lastCol (ks.headD 0) ks).1
   | r :: r' :: rs, ks, g =>
@@ -555,7 +557,7 @@ theorem interp_spec {M : ℕ → ℕ → α} {kept : List ℕ} (hkept : kept.Pai
 /-- `smawk` of the code. The function `g` is the array `argmin` before the call; the result is the array after it.
 REDUCE keeps the columns, the recursive call fills the rows at the odd positions, and INTERPOLATE fills the rows at
 the even positions. -/
-def smawk (M : ℕ → ℕ → α) : List ℕ → List ℕ → (ℕ → ℕ) → (ℕ → ℕ)
+def smawk {β : Type*} [LT β] [DecidableLT β] (M : ℕ → ℕ → β) : List ℕ → List ℕ → (ℕ → ℕ) → (ℕ → ℕ)
   | [], _, g => g
   | r :: rs, cols, g =>
     interp M (smawk M (odds (r :: rs)) (reduce M (r :: rs) cols) g) ((reduce M (r :: rs) cols).getLastD 0)
