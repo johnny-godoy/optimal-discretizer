@@ -1,7 +1,7 @@
 # The Rust code of optimal-discretizer. rust/kernels holds the kernel, which Charon and Aeneas translate to Lean for the
 # proofs of proofs/. rust/guards holds the check of its inputs, whose contract Verus proves.
 [workspace]
-members = ["rust/guards"]
+members = ["rust/kernels", "rust/guards"]
 resolver = "2"
 
 [profile.release]
