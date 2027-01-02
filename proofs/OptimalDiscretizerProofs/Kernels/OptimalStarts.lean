@@ -243,7 +243,8 @@ theorem store_costs_loop_spec {sum square stored : ℕ → Number} {costs : Slic
     (hcosts : costs.val = table new count) (hmax : 4 * count ≤ Usize.max) (boundaries : Slice (Boundary Number))
     (row : Usize) (hrow : row.val ≤ count) (cost : ℕ → Number)
     (hboundaries : boundaries.val = table (boundary sum square cost) (count + 1))
-    (hstored : ∀ position ≤ count, (if position ≤ row.val then cost position else new (position - 1)) = stored position) :
+    (hstored : ∀ position ≤ count,
+      (if position ≤ row.val then cost position else new (position - 1)) = stored position) :
     store_costs_loop costs boundaries row ⦃ result =>
       result.val = table (boundary sum square stored) (count + 1) ⦄ := by
   have hlength : costs.val.length = count := by rw [hcosts, table_length]
@@ -355,7 +356,8 @@ theorem next_layer_loop_spec (hcomputes : Computes scalar arithmetic) {boundarie
     step with hpush as ⟨extended, hextended⟩
     step as ⟨next, hnext⟩
     have hdecrease : count.val - next.val < count.val - row.val := by omega
-    exact next_layer_loop_spec hcomputes hboundaries hmax hlength hnew extended next (by omega) (by rw [hextended, hnext])
+    exact next_layer_loop_spec hcomputes hboundaries hmax hlength hnew extended next (by omega)
+      (by rw [hextended, hnext])
   · have hend : row.val = count.val := by scalar_tac
     simp [hcosts, hend]
 termination_by count.val - row.val
