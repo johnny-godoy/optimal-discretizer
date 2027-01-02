@@ -13,9 +13,11 @@
 #v(1em)
 
 *Summary.* The kernel of the package partitions $n$ sorted values into $k$ contiguous intervals. It is the function
-`optimal_starts` of the file `optimal_partition.pyx` in `src/optimal_discretizer/domain/`. It follows the dynamic program of Grønlund et al. @gronlund, and it finds the
-minimum of each layer with the SMAWK algorithm @smawk. This paper proves, in exact arithmetic, that the partition costs
-no more than any clustering of the values into $k$ clusters. Lean 4 @lean4 and Mathlib @mathlib check every statement.
+`optimal_starts` of the Rust crate `rust/kernels`. It follows the dynamic program of Grønlund et al. @gronlund, and it
+finds the minimum of each layer with the SMAWK algorithm @smawk. This paper proves, in exact arithmetic, that the
+partition costs no more than any clustering of the values into $k$ clusters. Lean 4 @lean4 and Mathlib @mathlib
+check every statement. The last theorem is about the Rust code itself, as Charon and Aeneas @aeneas translate it to
+Lean.
 
 = Claims and scope <sec-claims>
 
@@ -30,6 +32,8 @@ The values $x_0 <= x_1 <= dots.c <= x_(n-1)$ are sorted, and $1 <= k <= n$.
   (Theorem 1).
 + *Global optimum.* The partition of the code costs no more than the k-means objective of any clustering into $k$
   clusters, with empty clusters allowed (Theorem 7).
++ *The Rust code.* The translated function `optimal_starts` returns such a partition and its cost (Theorem 9). With
+  `f64` as the number, it does not fail (Theorem 10).
 
 The proof covers exact arithmetic on real numbers. @sec-limits lists what it does not cover.
 
@@ -44,13 +48,13 @@ included, is $[#raw("first"), #raw("last") + 1)$.
   inset: 5pt,
   [*Symbol*], [*Meaning*], [*Code*],
   [$x_i$], [The sorted values.], [`sorted_values[i]`],
-  [$w(a, e)$], [The squared error of $[a, e)$ around its mean.], [`interval_cost(sums, squares, a, e - 1)`],
-  [$D_m (e)$], [The smallest cost of $[0, e)$ in $m + 1$ intervals, or $infinity$.], [`cost[m][e - 1]`: the arrays
-    `previous` and `current`],
-  [$C_m (i, j)$], [$D_(m-1) (j) + w(j, i + 1)$ if $j <= i$, else $infinity$.], [`matrix_entry(matrix, i, j)` of layer
+  [$w(a, e)$], [The squared error of $[a, e)$ around its mean.], [`interval_cost(boundaries, a, e - 1)`],
+  [$D_m (e)$], [The smallest cost of $[0, e)$ in $m + 1$ intervals, or $infinity$.], [`boundaries[e].cost` after layer
+    $m$, and `costs[e - 1]` in layer $m$],
+  [$C_m (i, j)$], [$D_(m-1) (j) + w(j, i + 1)$ if $j <= i$, else $infinity$.], [`matrix_entry(boundaries, i, j)` of layer
     $m$],
-  [$R_m$], [The rows and the columns $m, ..., n - 1$ of layer $m$.], [`smawk(&matrix, layer, 1, n - layer, columns,
-    ...)`],
+  [$R_m$], [The rows and the columns $m, ..., n - 1$ of layer $m$.], [`smawk(boundaries, layer, 1, n - layer,
+    &columns, choices)`],
   [$s_0 < dots.c < s_(k-1)$], [The starts of the intervals.], [`starts`],
   [$ell, mu$], [The labels and the centers of a clustering.], [`labels`, `centers` of `clusterCost`],
 )
@@ -233,6 +237,37 @@ its intervals, last interval first (`IsPartition`), and its cost is the sum of $
   Theorem 7, the partition is a global minimum for the values $c x_i$. Divide by $c^2 > 0$.
 ]
 
+== The Rust code
+
+Charon and Aeneas translate `rust/kernels` to the Lean file `OptimalDiscretizerProofs/Kernels/Rust.lean`. The code is
+generic over the type of its numbers. So one theorem covers each type whose operations return a value
+(`OptimalStarts.optimal_starts_spec`): the translated function computes a program on functions (`Program.lean`).
+
+#theorem("the Rust code is optimal", lean: ("OptimalDiscretizerProofs/Kernels/Optimality.lean",
+  "optimal_starts_optimal"))[
+  Let the numbers be $RR union {infinity}$, let the values be sorted, and let $1 <= k <= n$ and $4 n <= 2^b - 1$ for
+  the width $b$ of `usize`. Let the workspace `choices` have $k n$ entries. The translated function `optimal_starts` returns a value. Its starts form a partition into $k$
+  non-empty, contiguous intervals, its result is the cost of the partition, and no clustering into $k$ clusters costs
+  less.
+]
+
+#proof[
+  #step(1, 1)[_Each loop computes its part of the program._ By induction on the iterations that remain, with the indices
+    in bounds (`OptimalStarts.lean`; `Smawk.smawk_spec` for SMAWK).]
+  #step(1, 2)[_The program computes the model._ The sums, the costs of the intervals and the layers are those of the
+    model (`layerCost_exact`), and SMAWK chooses the same columns (`layerChoice_exact`).]
+  #step(1, 3)[#qed[steps 1 and 2 and Theorem 7]]
+]
+
+#theorem("the Rust code does not fail", lean: ("OptimalDiscretizerProofs/Kernels/Optimality.lean",
+  "optimal_starts_float_total"))[
+  Let the numbers be `f64`, and let the sizes be those of Theorem 9. For each content of the values, `optimal_starts`
+  reads no index out of bounds, and no index arithmetic overflows.
+]
+
+The crate `rust/binding` calls the function only for the sizes that `check_shapes` of `rust/guards` accepts. Verus proves
+that these are the sizes of Theorem 9.
+
 The Python wrapper `kmeans_1d` sorts the values, multiplies them by the power of two that puts the largest magnitude into
 $[1/2, 1)$ (`_with_unit_magnitude`, Theorem 8), calls `optimal_starts`, and returns the mean of each interval as its
 centroid. The mean is the best center of an interval, so the labels and centroids of `kmeans_1d` reach the bound of
@@ -246,18 +281,19 @@ it with a plain $O(k n^2)$ dynamic program and with a search over every clusteri
   whose cost is a little above the minimum, and a tie can go to another column than the leftmost. The centering of
   the values on their mean reduces the cancellation, but no bound on the error is proved. The differential tests
   check the result against direct sums with a relative tolerance of $10^(-9)$.
-- *The rows and the columns.* The code walks the rows as the arithmetic progression `first_row + row_step * t`; the
-  model uses the list of the same indices.
 - *Memory and time.* The proof says nothing about the running time or the memory. The tests check them on $10^6$
   values.
 - *The wrapper and the estimator.* The sorting, the labels and the centroids of `kmeans_1d`, the bin edges and the
   scorers of `OptimalDiscretizer` are outside the model. The choice of the number of bins by a scorer is a heuristic,
   and no claim of optimality covers it.
-- *The integers of the code.* The indices are `Py_ssize_t`, and the model uses natural numbers without a bound.
+- *The tools.* The proof trusts Charon and Aeneas to translate the Rust code without a mistake, and the Rust compiler to
+  compile it. It also trusts the Lean model of the standard library of Rust (`proofs/vendor/aeneas/`).
+- *Memory of the kernel.* The Lean model of a `Vec` does not run out of memory. The Rust code aborts the process when a
+  `Vec` does not fit. Python allocates the largest buffer, `choices`, so that it raises `MemoryError`.
 
 = Computer check <sec-check>
 
-`just proofs` runs `lake build` in `proofs/`. `Axioms.lean` prints the axioms of the ten main theorems. Each list
+`just proofs` runs `lake build` in `proofs/`. `Axioms.lean` prints the axioms of the main theorems. Each list
 holds only `propext`, `Classical.choice` and `Quot.sound`, and the build reports success. The workflow
 `.github/workflows/proofs.yml` runs the same build, and it fails on any other axiom and on `sorry`.
 
@@ -269,7 +305,7 @@ holds only `propext`, `Classical.choice` and `Quot.sound`, and the build reports
 
 == Versions and commit
 
-The proof is checked at commit `5bc5ab6` of `johnny-godoy/optimal-discretizer`, with Lean `v4.35.0`
+The proof is checked at commit `55e59f1` of `johnny-godoy/optimal-discretizer`, with Lean `v4.35.0`
 (`proofs/lean-toolchain`) and Mathlib `v4.35.0` (`proofs/lakefile.toml`, `proofs/lake-manifest.json`).
 
 == Commands from a clean clone
@@ -296,7 +332,7 @@ Build completed successfully (9335 jobs).
   columns: (auto, 1fr),
   stroke: 0.4pt + luma(160),
   inset: 5pt,
-  [*Statement*], [*Lean theorem (namespace `OptimalDiscretizerProofs.KMeans1D`)*],
+  [*Statement*], [*Lean theorem (namespace `OptimalDiscretizerProofs.KMeans1D`, and `OptimalDiscretizerProofs` for `Kernels`)*],
   [Lemma 1 (REDUCE)], [`Smawk.reduce_spec`],
   [Theorem 1 (SMAWK)], [`Smawk.smawk_isLeftmostMin`],
   [Theorem 2 (dynamic program)], [`DynamicProgram.layer_isLeast`, `DynamicProgram.backtrack_spec`],
@@ -307,4 +343,6 @@ Build completed successfully (9335 jobs).
   [Theorem 6 (the arrays of the code)], [`Model.codeLayer_eq_layer`, `Model.optimal_starts_isLeast`],
   [Theorem 7 (global optimum)], [`Optimality.codeStarts_le_clusterCost`],
   [Theorem 8 (common factor)], [`Optimality.codeStarts_mul_le_clusterCost`],
+  [Theorem 9 (the Rust code is optimal)], [`Kernels.Optimality.optimal_starts_optimal`],
+  [Theorem 10 (the Rust code does not fail)], [`Kernels.Optimality.optimal_starts_float_total`],
 )
