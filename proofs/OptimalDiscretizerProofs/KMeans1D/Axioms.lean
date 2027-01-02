@@ -17,3 +17,4 @@ Each main theorem may depend only on `propext`, `Classical.choice` and `Quot.sou
 #print axioms OptimalDiscretizerProofs.KMeans1D.Model.codeLayer_eq_layer
 #print axioms OptimalDiscretizerProofs.KMeans1D.Model.optimal_starts_isLeast
 #print axioms OptimalDiscretizerProofs.KMeans1D.Optimality.codeStarts_le_clusterCost
+#print axioms OptimalDiscretizerProofs.KMeans1D.Optimality.codeStarts_mul_le_clusterCost

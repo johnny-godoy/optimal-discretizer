@@ -230,4 +230,36 @@ theorem codeStarts_le_clusterCost (x : ℕ → ℝ) (hx : Monotone x) {n k : ℕ
   rw [← codeLayer_eq_layer x hx n (k - 1) n (by omega) le_rfl, (optimal_starts_isLeast x hx hk hkn).2.2.1] at h
   exact_mod_cast h
 
+/-! ## A common factor -/
+
+theorem cost_mul (x : ℕ → ℝ) (factor : ℝ) (a e : ℕ) :
+    cost (fun t => factor * x t) a e = factor ^ 2 * cost x a e := by
+  have hmean : mean (fun t => factor * x t) a e = factor * mean x a e := by
+    unfold mean
+    rw [← mul_sum, mul_div_assoc]
+  unfold cost
+  rw [hmean, mul_sum]
+  exact sum_congr rfl fun t _ => by ring
+
+theorem partCost_mul (x : ℕ → ℝ) (factor : ℝ) : ∀ (starts : List ℕ) (e : ℕ),
+    partCost (cost fun t => factor * x t) starts e = factor ^ 2 * partCost (cost x) starts e
+  | [], _ => by simp [partCost]
+  | start :: starts, e => by rw [partCost, partCost, cost_mul, partCost_mul x factor starts, mul_add]
+
+/-- **A positive common factor keeps the optimum.** The partition that `optimal_starts` returns for the values
+`factor * x` is a global minimum of the k-means objective of `x`. -/
+theorem codeStarts_mul_le_clusterCost (x : ℕ → ℝ) (hx : Monotone x) {factor : ℝ} (hfactor : 0 < factor) {n k : ℕ}
+    (hk : 1 ≤ k) (hkn : k ≤ n) (labels : Fin n → Fin k) (centers : Fin k → ℝ) :
+    partCost (cost x) (codeStarts (fun t => factor * x t) n k) n ≤
+      clusterCost (fun i : Fin n => x i) labels centers := by
+  have hscaled : Monotone fun t => factor * x t := fun _ _ h => mul_le_mul_of_nonneg_left (hx h) hfactor.le
+  have h := codeStarts_le_clusterCost (fun t => factor * x t) hscaled hk hkn labels fun j => factor * centers j
+  have hcost : clusterCost (fun i : Fin n => factor * x i) labels (fun j => factor * centers j) =
+      factor ^ 2 * clusterCost (fun i : Fin n => x i) labels centers := by
+    unfold clusterCost
+    rw [mul_sum]
+    exact sum_congr rfl fun i _ => by ring
+  rw [partCost_mul, hcost] at h
+  exact le_of_mul_le_mul_left h (by positivity)
+
 end OptimalDiscretizerProofs.KMeans1D.Optimality
