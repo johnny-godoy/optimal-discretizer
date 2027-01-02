@@ -18,5 +18,22 @@ leanOptions = {weak.linter.dupNamespace = false}
 name = "AeneasMeta"
 srcDir = "vendor/aeneas"
 
+# OptimalDiscretizerProofs/Kernels/Rust.lean, the Aeneas translation of rust/kernels that translate.sh writes. Lake
+# builds a module with the options of the first library that holds it, so this library comes before
+# OptimalDiscretizerProofs and keeps the generated file out of the style linters below.
+[[lean_lib]]
+name = "OptimalDiscretizerKernelsTranslation"
+roots = ["OptimalDiscretizerProofs.Kernels.Rust"]
+
+# The proofs. The options are the Lean form of the ruff configuration in pyproject.toml (.claude/rules/lean.md): the
+# style linters of Mathlib and no auto-bound implicit names. The `weak.` prefix lets a file that does not import
+# Mathlib, where the option is unknown, build all the same. scripts/check_lean_warnings.py fails the build on a warning.
 [[lean_lib]]
 name = "OptimalDiscretizerProofs"
+# reason: the proof files do not use the module system of Lean, and Mathlib does, so each import of Mathlib warns. A
+# move of every file to the module system (`module`, `public import`) is a change of its own.
+allowNonModules = true
+# reason: two style linters of the Mathlib set are conventions of Mathlib only. The header linter asks for the
+# copyright block of Mathlib in each file, and this repository keeps its license in LICENSE. The line linter wraps at
+# 100 columns, and this repository wraps every language at 120 (scripts/check_line_length.py).
+leanOptions = {autoImplicit = false, weak.linter.mathlibStandardSet = true, weak.linter.style.header = false, weak.linter.style.longLine = false}

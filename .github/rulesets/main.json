@@ -46,7 +46,11 @@
           { "context": "fragment", "integration_id": 15368 },
           { "context": "title", "integration_id": 15368 },
           { "context": "commits", "integration_id": 15368 },
-          { "context": "all wheels", "integration_id": 15368 }
+          { "context": "all wheels", "integration_id": 15368 },
+          { "context": "cargo test + doc", "integration_id": 15368 },
+          { "context": "verus", "integration_id": 15368 },
+          { "context": "lake build", "integration_id": 15368 },
+          { "context": "rust translation", "integration_id": 15368 }
         ]
       }
     }

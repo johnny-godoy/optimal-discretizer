@@ -1,0 +1,241 @@
+{
+  "BinCountWarning": {
+    "bases": [
+      "UserWarning",
+      "Warning",
+      "Exception",
+      "BaseException"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [],
+    "signature": null
+  },
+  "CandidateFit": {
+    "bases": [],
+    "fields": [
+      "n_bins: <class 'int'>",
+      "clustering: <class 'optimal_discretizer.domain.clustering.Clustering1D'>"
+    ],
+    "kind": "class",
+    "members": [],
+    "signature": "(n_bins: int, clustering: optimal_discretizer.domain.clustering.Clustering1D) -> None"
+  },
+  "Clustering1D": {
+    "bases": [],
+    "fields": [
+      "labels: NDArray[numpy.int64]",
+      "centroids: NDArray[numpy.float64]",
+      "inertia: <class 'float'>"
+    ],
+    "kind": "class",
+    "members": [],
+    "signature": "(labels: NDArray[numpy.int64], centroids: NDArray[numpy.float64], inertia: float) -> None"
+  },
+  "EmptyInputError": {
+    "bases": [
+      "OptimalDiscretizerError",
+      "ValueError",
+      "Exception",
+      "BaseException"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [],
+    "signature": "(name: str) -> None"
+  },
+  "InputShapeError": {
+    "bases": [
+      "OptimalDiscretizerError",
+      "ValueError",
+      "Exception",
+      "BaseException"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [],
+    "signature": "(name: str, expected: int, actual: int) -> None"
+  },
+  "KneeSettings": {
+    "bases": [],
+    "fields": [
+      "curve: KneeCurve",
+      "direction: KneeDirection",
+      "sensitivity: <class 'float'>"
+    ],
+    "kind": "class",
+    "members": [
+      "knee_position(self, horizontal: NDArray[numpy.float64], vertical: NDArray[numpy.float64]) -> int | None"
+    ],
+    "signature": "(*, curve: KneeCurve = 'convex', direction: KneeDirection = 'decreasing', sensitivity: float = 1.0) -> None"
+  },
+  "KneedInertiaSelector": {
+    "bases": [],
+    "fields": [
+      "knee: <class 'optimal_discretizer.domain.scorers.KneeSettings'>"
+    ],
+    "kind": "class",
+    "members": [
+      "select(self, values: NDArray[numpy.float64], candidates: collections.abc.Sequence[optimal_discretizer.domain.scorers.CandidateFit]) -> int"
+    ],
+    "signature": "(*, knee: optimal_discretizer.domain.scorers.KneeSettings = KneeSettings(curve='convex', direction='decreasing', sensitivity=1.0)) -> None"
+  },
+  "MDLBitsKneeSelector": {
+    "bases": [],
+    "fields": [
+      "min_std: float | None",
+      "knee: <class 'optimal_discretizer.domain.scorers.KneeSettings'>"
+    ],
+    "kind": "class",
+    "members": [
+      "select(self, values: NDArray[numpy.float64], candidates: collections.abc.Sequence[optimal_discretizer.domain.scorers.CandidateFit]) -> int"
+    ],
+    "signature": "(*, min_std: float | None = None, knee: optimal_discretizer.domain.scorers.KneeSettings = KneeSettings(curve='convex', direction='decreasing', sensitivity=1.0)) -> None"
+  },
+  "MDLCodeLength": {
+    "bases": [],
+    "fields": [
+      "model_bits: <class 'float'>",
+      "data_bits: <class 'float'>"
+    ],
+    "kind": "class",
+    "members": [],
+    "signature": "(model_bits: float, data_bits: float) -> None"
+  },
+  "MaxScore": {
+    "bases": [],
+    "fields": [
+      "score: ScoreFunction"
+    ],
+    "kind": "class",
+    "members": [
+      "select(self, values: NDArray[numpy.float64], candidates: collections.abc.Sequence[optimal_discretizer.domain.scorers.CandidateFit]) -> int"
+    ],
+    "signature": "(score: ScoreFunction) -> None"
+  },
+  "NBinsSelector": {
+    "bases": [
+      "Protocol",
+      "Generic"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [
+      "select(self, values: NDArray[numpy.float64], candidates: collections.abc.Sequence[optimal_discretizer.domain.scorers.CandidateFit]) -> int"
+    ],
+    "signature": "(*args, **kwargs)"
+  },
+  "NonFiniteValueError": {
+    "bases": [
+      "OptimalDiscretizerError",
+      "ValueError",
+      "Exception",
+      "BaseException"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [],
+    "signature": "(name: str, count: int) -> None"
+  },
+  "OptimalDiscretizer": {
+    "bases": [
+      "OneToOneFeatureMixin",
+      "TransformerMixin",
+      "_SetOutputMixin",
+      "BaseEstimator",
+      "ReprHTMLMixin",
+      "_HTMLDocumentationLinkMixin",
+      "_MetadataRequester"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [
+      "fit(self, X: TrainingData, y: ArrayLike | None = None) -> Self",
+      "transform(self, X: TrainingData) -> NDArray[numpy.float64]"
+    ],
+    "signature": "(n_bins: int | None = 5, n_bins_range: tuple[int, int] | None = None, scorer: str | optimal_discretizer.domain.scorers.NBinsSelector | None = None) -> None"
+  },
+  "OptimalDiscretizerError": {
+    "bases": [
+      "Exception",
+      "BaseException"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [],
+    "signature": null
+  },
+  "ParameterRangeError": {
+    "bases": [
+      "OptimalDiscretizerError",
+      "ValueError",
+      "Exception",
+      "BaseException"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [],
+    "signature": "(name: str, value: float, allowed: str) -> None"
+  },
+  "SCORERS": {
+    "keys": [
+      "kneed_inertia",
+      "mdl_bits_knee",
+      "mdl_gaussian",
+      "second_difference"
+    ],
+    "kind": "mapping"
+  },
+  "ScorerError": {
+    "bases": [
+      "OptimalDiscretizerError",
+      "ValueError",
+      "Exception",
+      "BaseException"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [],
+    "signature": null
+  },
+  "SecondDifferenceSelector": {
+    "bases": [],
+    "fields": [],
+    "kind": "class",
+    "members": [
+      "select(self, values: NDArray[numpy.float64], candidates: collections.abc.Sequence[optimal_discretizer.domain.scorers.CandidateFit]) -> int"
+    ],
+    "signature": "() -> None"
+  },
+  "ValueOverflowError": {
+    "bases": [
+      "OptimalDiscretizerError",
+      "ValueError",
+      "Exception",
+      "BaseException"
+    ],
+    "fields": [],
+    "kind": "class",
+    "members": [],
+    "signature": "(name: str) -> None"
+  },
+  "__version__": {
+    "kind": "str"
+  },
+  "centroids_to_edges": {
+    "kind": "function",
+    "signature": "(centroids: NDArray[numpy.float64]) -> NDArray[numpy.float64]"
+  },
+  "kmeans_1d": {
+    "kind": "function",
+    "signature": "(values: ArrayLike, n_clusters: int) -> optimal_discretizer.domain.clustering.Clustering1D"
+  },
+  "mdl_code_length": {
+    "kind": "function",
+    "signature": "(values: NDArray[numpy.float64], candidate: optimal_discretizer.domain.scorers.CandidateFit, min_std: float | None = None) -> optimal_discretizer.domain.scorers.MDLCodeLength"
+  },
+  "mdl_gaussian_score": {
+    "kind": "function",
+    "signature": "(values: NDArray[numpy.float64], candidate: optimal_discretizer.domain.scorers.CandidateFit) -> float"
+  }
+}

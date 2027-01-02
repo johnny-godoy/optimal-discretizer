@@ -299,7 +299,7 @@ theorem reduceStep_inv {M : ℕ → ℕ → α} {rows C : List ℕ} (htm : Total
       · have hxP : x ∈ P := by
           rcases List.mem_append.1 hx.1 with h | h
           · exact h
-          · simp at h; exact absurd h hxc
+          · exact absurd (List.mem_singleton.1 h) hxc
         have hxP' := hinv.keeps q hq x (hx.of_subset (fun d hd => List.mem_append_left _ hd) hxP)
         exact List.mem_cons_of_mem _ (popWhile_keeps htm hrows hc hq hx stack hinv.chain hinv.length_le
           (fun y hy => ⟨hinv.mem y hy, (hP y (hinv.mem y hy)).1, (hP y (hinv.mem y hy)).2⟩) hxP')
@@ -320,7 +320,7 @@ theorem reduceStep_inv {M : ℕ → ℕ → α} {rows C : List ℕ} (htm : Total
     · have hxP : x ∈ P := by
         rcases List.mem_append.1 hx.1 with h | h
         · exact h
-        · simp at h; exact absurd h hxc
+        · exact absurd (List.mem_singleton.1 h) hxc
       have hxP' := hinv.keeps q hq x (hx.of_subset (fun d hd => List.mem_append_left _ hd) hxP)
       exact popWhile_keeps htm hrows hc hq hx stack hinv.chain hinv.length_le
         (fun y hy => ⟨hinv.mem y hy, (hP y (hinv.mem y hy)).1, (hP y (hinv.mem y hy)).2⟩) hxP'

@@ -35,6 +35,11 @@ Each guard checks one kind of rule. Run all of them with `just check`.
 | --- | --- | --- |
 | import-linter | `[tool.importlinter]` in `pyproject.toml` | The layer order and the vendor SDK limits. Run it alone with `uv run lint-imports`. |
 | Layout check | `scripts/check_layout.py` | Where files live: layers only, a docstring in each `__init__.py`, unique module names, a mirrored test tree, and the banned files. |
+| Size and line checks | `scripts/check_size.py`, `scripts/check_line_length.py` | The limits of `size.md`, for Python, Rust and Lean. |
+| Ignore checks | `scripts/check_ignore_repeats.py`, `scripts/check_tool_ignores.py`, `scripts/check_native_ignores.py` | A reason next to each workaround of every tool, and no cause that repeats (`ignore-repeats.md`). |
+| Workflow audit | `zizmor` hook in `prek.toml`, `.github/zizmor.yml` | Security problems of the workflows: an action without a pinned commit, a template that a user can inject, credentials that a step can read. |
+| Contract and API tests | `tests/contract/`, `tests/api/` | Facts that two files share, and the public names with their signatures (`testing.md`). |
+| Loop rules | `semgrep/loops.yml` | The loop forms of `loops.md`. |
 | semgrep | `semgrep/rules.yml` | Code patterns that mean a design problem: `**kwargs` bags, `elif` chains on one value, `NotImplementedError` stubs, I/O in domain code, a bare `raise ValueError`, a container where an attrs class belongs, an `object` type hint, an `isinstance` check of a concrete container, branches on the type of one value, `attrs.asdict` without `recurse=False` in a `**` call. |
 | ruff `banned-api` | `[tool.ruff.lint.flake8-tidy-imports.banned-api]` in `pyproject.toml` | The imports of the libraries that `libraries.md` replaces. |
 | Abstraction registry | `architecture/abstractions.yml`, `scripts/check_abstractions.py` | One owner and one canonical symbol for each shared capability: unique IDs, symbols that exist, no second claim on a symbol or a responsibility. `reuse.md` has the process. |

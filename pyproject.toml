@@ -185,11 +185,15 @@ dev = [
     "types-pyyaml>=6.0.12.20260906",
     "typst>=0.15.0",
     "vulture>=2.16",
+    "zizmor>=1.33.1",
     { include-group = "test" },
     { include-group = "commits" },
     { include-group = "release" },
     { include-group = "dist" },
+    { include-group = "verify" },
 ]
+# the jobs that run Verus and the Lean kernels install only this group, which scripts/check_verus.py imports
+verify = ["attrs>=26.1.0", "cyclopts>=5.2.0", "orjson>=3.13.0"]
 # the test matrix installs only this group on each supported Python version
 test = [
     # tests/unit/conftest.py reads the coverage map of the mutation runs with orjson
@@ -233,14 +237,15 @@ DEP002 = [
 ]
 
 [tool.vulture]
-# reason: fixtures are used through pytest's name-based injection, which vulture cannot see.
-ignore_decorators = ["@pytest.fixture"]
+# reason: fixtures are used through pytest's name-based injection, and cyclopts calls the functions that @app.default
+# registers from the command line. Vulture can see neither.
+ignore_decorators = ["@pytest.fixture", "@app.default"]
 # reason: pytest reads pytestmark and the pytest_* hooks of a conftest.py by name, and html.parser calls the handle_*
 # methods of a parser subclass by name. Code never references them, so vulture reports them as unused.
 ignore_names = ["pytestmark", "pytest_*", "handle_*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/unit"]
+testpaths = ["tests/unit", "tests/contract", "tests/api"]
 addopts = "--cov=optimal_discretizer --cov-report=term-missing"
 # reason: beartype skips a function it cannot decorate and only warns, so the warning must fail the tests.
 filterwarnings = ["error::beartype.roar.BeartypeClawDecorWarning"]

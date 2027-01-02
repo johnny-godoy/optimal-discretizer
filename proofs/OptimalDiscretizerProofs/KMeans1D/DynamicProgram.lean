@@ -11,8 +11,8 @@ writes them: `[s_{p-1}, ..., s_1, s_0]` with `s_0 = 0` and `s_0 < s_1 < ... < s_
 partition exists. The column `j` of the code, the start of the last interval, runs over `[m, e - 1]`.
 
 * `layer_le_partCost`: no partition into `m + 1` intervals costs less than `layer m e`.
-* `backtrack_spec`: if each choice is a column with the smallest sum, as SMAWK returns, the walk back of the code gives a
-  partition into `m + 1` intervals whose cost is `layer m e`.
+* `backtrack_spec`: if each choice is a column with the smallest sum, as SMAWK returns, the walk back of the code gives
+  a partition into `m + 1` intervals whose cost is `layer m e`.
 -/
 
 namespace OptimalDiscretizerProofs.KMeans1D.DynamicProgram

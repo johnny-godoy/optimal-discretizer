@@ -139,13 +139,14 @@ the Rust code, run `just sync` again to compile it. `just` lists every recipe.
 | --- | --- |
 | `just check` | Runs every prek hook on every file. |
 | `just clones` | Fails on a copy-paste clone that `origin/main` lacks. |
-| `just test` | Runs the unit tests with the 100% branch coverage gate. |
+| `just test` | Runs the unit, contract and API tests with the 100% branch coverage gate. |
 | `just test-docs` | Runs the code examples of the docs and the docstrings. |
 | `just test-one <test>` | Runs one test without the coverage gate. |
 | `just mutate` | Runs mutation testing on the lines that changed since `origin/main`. |
 | `just docs` | Builds the docs as CI does. |
 | `just changelog` | Adds a changelog fragment. |
 | `just proofs` | Checks the Lean proofs. |
+| `just proofs-kernels` | Replays the Lean proofs in independent kernels. |
 
 [`CONTRIBUTING.md`](https://github.com/johnny-godoy/optimal-discretizer/blob/main/CONTRIBUTING.md) has the rules for
 changes, commits and pull requests.
@@ -154,10 +155,10 @@ changes, commits and pull requests.
 ## Release
 
 <!-- --8<-- [start:release] -->
-After each green CI run on `main`, the release workflow gives the changelog fragments a version, tags it, builds the
-wheels with cibuildwheel and the source distribution, checks them, and creates the GitHub release with checksums and
-an SBOM. It uploads the files to PyPI with trusted publishing only if the repository variable `PUBLISH_TO_PYPI` is
-`true`.
+After each green CI run on `main`, the release workflow gives the changelog fragments a version. It builds the wheels with
+cibuildwheel and the source distribution, and it checks them. Only then does it push the release commit and the tag,
+and create the GitHub release with checksums and an SBOM. So a failed check leaves `main` and the tags unchanged. It
+uploads the files to PyPI with trusted publishing only if the repository variable `PUBLISH_TO_PYPI` is `true`.
 
 An Intel runner cross-builds the wheels for macOS on arm64, because GitHub often has no arm64 macOS runner. The workflow
 `macos-arm64-daily.yml` runs the tests on those wheels each day, and it opens an issue if a test fails.

@@ -53,14 +53,21 @@ rust:
     cargo test --workspace --locked
     RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
 
-# Prove the contracts of rust/guards. Needs `cargo-verus` on the path; see rust/README.md.
+# Check the pins of Verus, and prove the contracts of rust/guards. Needs `cargo-verus` on the path; see rust/README.md.
 verus:
-    cargo verus verify --package optimal-discretizer-guards --locked
+    uv run --frozen python -m scripts.check_verus
 
 # Translate rust/kernels to Lean. Needs Charon and Aeneas; see proofs/README.md.
 translate:
     proofs/translate.sh
 
-# Check the Lean proofs. Needs elan; see proofs/README.md.
+# Build the Lean proofs, and fail on a new axiom or a warning. Needs elan; see proofs/README.md.
 proofs:
-    cd proofs && lake build
+    mkdir -p target
+    (cd proofs && lake build) 2>&1 | tee target/lake-build.log
+    python3 -m scripts.check_lean_axioms target/lake-build.log
+    python3 -m scripts.check_lean_warnings target/lake-build.log
+
+# Replay the built proofs in each kernel of Lean, and compare the statements with the lock. Run `just proofs` first.
+proofs-kernels *args:
+    uv run --frozen python -m scripts.check_lean_kernels {{args}}

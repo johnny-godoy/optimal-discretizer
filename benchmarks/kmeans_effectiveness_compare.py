@@ -186,25 +186,8 @@ def print_summary(runs: list[RunSummary], top: int) -> None:
         )
 
 
-def generate_plots(runs: list[RunSummary], plot_dir: Path) -> list[Path]:
-    """Write the interactive HTML plots.
-
-    Returns
-    -------
-    list of Path
-        The files that were written. The list is empty if plotly is not installed or there are no runs.
-
-    """
-    if go is None:
-        sys.stdout.write("\nSkipping plots: plotly is not installed.\n")
-        return []
-
-    if not runs:
-        return []
-
-    plot_dir.mkdir(parents=True, exist_ok=True)
-    written: list[Path] = []
-
+def _write_speed_plot(runs: list[RunSummary], plot_dir: Path) -> Path:
+    # the mean run time of the main algorithm in each run
     labels = [run.label for run in runs]
 
     speed_colors = ["#1f77b4" if is_main_fully_optimal(run) else "#d62728" for run in runs]
@@ -229,8 +212,12 @@ def generate_plots(runs: list[RunSummary], plot_dir: Path) -> list[Path]:
 
     speed_path = plot_dir / "kmeans_main_speed_trend.html"
     speed_trend.write_html(speed_path, include_plotlyjs="cdn")
-    written.append(speed_path)
+    return speed_path
 
+
+def _write_optimality_plot(runs: list[RunSummary], plot_dir: Path) -> Path:
+    # how often each algorithm finds the optimum in each run
+    labels = [run.label for run in runs]
     optimality = go.Figure()
     optimality.add_trace(
         go.Scatter(
@@ -262,8 +249,11 @@ def generate_plots(runs: list[RunSummary], plot_dir: Path) -> list[Path]:
 
     optimality_path = plot_dir / "kmeans_optimality_trend.html"
     optimality.write_html(optimality_path, include_plotlyjs="cdn")
-    written.append(optimality_path)
+    return optimality_path
 
+
+def _write_breakdown_plot(runs: list[RunSummary], plot_dir: Path) -> Path:
+    # the mean gap of each algorithm to the optimum, for each problem of the latest run
     problem_names = list(runs[-1].problems)
     latest = runs[-1]
     breakdown = go.Figure()
@@ -292,9 +282,31 @@ def generate_plots(runs: list[RunSummary], plot_dir: Path) -> list[Path]:
 
     breakdown_path = plot_dir / "kmeans_latest_gap_breakdown.html"
     breakdown.write_html(breakdown_path, include_plotlyjs="cdn")
-    written.append(breakdown_path)
+    return breakdown_path
 
-    return written
+
+def generate_plots(runs: list[RunSummary], plot_dir: Path) -> list[Path]:
+    """Write the interactive HTML plots.
+
+    Returns
+    -------
+    list of Path
+        The files that were written. The list is empty if plotly is not installed or there are no runs.
+
+    """
+    if go is None:
+        sys.stdout.write("\nSkipping plots: plotly is not installed.\n")
+        return []
+
+    if not runs:
+        return []
+
+    plot_dir.mkdir(parents=True, exist_ok=True)
+    return [
+        _write_speed_plot(runs, plot_dir),
+        _write_optimality_plot(runs, plot_dir),
+        _write_breakdown_plot(runs, plot_dir),
+    ]
 
 
 app: cyclopts.App = cyclopts.App(

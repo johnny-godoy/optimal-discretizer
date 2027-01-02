@@ -378,12 +378,11 @@ def run_timed_predictions(
     """
     durations_ms: list[float] = []
 
-    for repeat_index in range(repeats):
-        for trial_index, values in enumerate(problem.datasets):
-            start = perf_counter()
-            cost_for_algorithm(algorithm_name, values, problem.n_clusters, seed=repeat_index * 1_000_000 + trial_index)
-            end = perf_counter()
-            durations_ms.append((end - start) * 1000.0)
+    for repeat_index, (trial_index, values) in itertools.product(range(repeats), enumerate(problem.datasets)):
+        start = perf_counter()
+        cost_for_algorithm(algorithm_name, values, problem.n_clusters, seed=repeat_index * 1_000_000 + trial_index)
+        end = perf_counter()
+        durations_ms.append((end - start) * 1000.0)
 
     return durations_ms
 

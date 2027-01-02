@@ -186,6 +186,7 @@ class OptimalDiscretizer(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
         data = validate_data(self, X, dtype=np.float64)
         fits: list[CandidateFit] = []
         reduced_features: list[int] = []
+        # nosemgrep: optimal-discretizer-numpy-loop-needs-reason -- the kernel clusters one feature in each call
         for feature_index in range(data.shape[1]):
             values = np.ascontiguousarray(data[:, feature_index])
             distinct_count = np.unique(values).size

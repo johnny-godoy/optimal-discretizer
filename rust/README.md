@@ -15,8 +15,8 @@ contract is integer arithmetic, which an SMT solver proves with no proof text.
 
 - `just check` runs rustfmt and clippy. `Cargo.toml` and `clippy.toml` hold the lints.
 - `just rust` runs the tests and builds the docs.
-- `just verus` proves the contracts of `guards`. Download the Verus release that `.github/workflows/rust.yml` names, and
-  put its directory on `PATH`.
+- `just verus` proves the contracts of `guards`. Download the Verus release that `scripts/check_verus.py`
+  names, and put its directory on `PATH`.
 
 ## Change the kernel
 

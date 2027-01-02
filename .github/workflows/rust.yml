@@ -11,14 +11,10 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "rust-toolchain.toml"
+      - "scripts/check_verus.py"
+      - "scripts/fixed_command.py"
       - ".github/workflows/rust.yml"
   pull_request:
-    paths:
-      - "rust/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "rust-toolchain.toml"
-      - ".github/workflows/rust.yml"
   workflow_dispatch:
 
 concurrency:
@@ -29,8 +25,39 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: rust changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    # The ruleset requires the jobs below on every pull request, so they are skipped with a job-level `if` and not
+    # removed with a workflow-level `paths:` filter, which would leave the checks pending forever. GitHub counts a
+    # skipped job as a pass. So the `if` skips a job only when the answer is "false": if this job fails, there is no
+    # answer, and the jobs run.
+    outputs:
+      rust: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.rust }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          # The same paths as the trigger `push` above (tests/unit/workflows/test_gates.py).
+          filters: |
+            rust:
+              - "rust/**"
+              - "Cargo.toml"
+              - "Cargo.lock"
+              - "rust-toolchain.toml"
+              - "scripts/check_verus.py"
+              - "scripts/fixed_command.py"
+              - ".github/workflows/rust.yml"
+
   cargo:
     name: cargo test + doc
+    needs: [changes]
+    if: ${{ !cancelled() && needs.changes.outputs.rust != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,23 +73,27 @@ jobs:
 
   verus:
     name: verus
+    needs: [changes]
+    if: ${{ !cancelled() && needs.changes.outputs.rust != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Verus
-        # The release archive holds cargo-verus, the verifier and the z3 that the release was tested with. Its Rust is
-        # the one of rust-toolchain.toml, and its vstd is the one of rust/guards/Cargo.toml. Move the three together.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Read the pins of Verus
+        # scripts/check_verus.py is the one place of the Verus release and of its Rust toolchain.
+        run: uv run --frozen --only-group verify python -m scripts.check_verus --print-pins >> "$GITHUB_ENV"
+      - name: Install Verus and its Rust toolchain
+        # The release archive holds cargo-verus, the verifier and the z3 that the release was tested with.
         env:
           GH_TOKEN: ${{ github.token }}
-          VERUS_RELEASE: 0.2026.12.06.d8ac11a
         run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
           gh release download "release/$VERUS_RELEASE" --repo verus-lang/verus --pattern '*x86-linux.zip' \
             --dir "$RUNNER_TEMP/verus"
           unzip -q "$RUNNER_TEMP"/verus/*.zip -d "$RUNNER_TEMP/verus"
           dirname "$(find "$RUNNER_TEMP/verus" -name cargo-verus -type f | head -n 1)" >> "$GITHUB_PATH"
       - name: Prove the contracts of rust/guards
-        # cargo-verus exits with an error for a contract that it cannot prove.
-        run: cargo verus verify --package optimal-discretizer-guards --locked
+        run: uv run --frozen --only-group verify python -m scripts.check_verus

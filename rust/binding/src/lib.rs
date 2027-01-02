@@ -1,7 +1,7 @@
 //! The Python module `optimal_discretizer.domain.optimal_partition`. It checks NumPy arrays and calls the kernel.
 //!
-//! This crate is not translated to Lean, so it does no arithmetic. `check_shapes` of `rust/guards`, whose contract Verus
-//! proves, accepts exactly the sizes that the Lean theorems about `optimal_starts` of `rust/kernels` assume.
+//! This crate is not translated to Lean, so it does no arithmetic. `check_shapes` of `rust/guards`, whose contract
+//! Verus proves, accepts exactly the sizes that the Lean theorems about `optimal_starts` of `rust/kernels` assume.
 #![expect(
     clippy::needless_pass_by_value,
     reason = "PyO3 extracts each argument of a Python function as an owned value"
