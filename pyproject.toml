@@ -375,6 +375,10 @@ environment = { PATH = "$HOME/.cargo/bin:$PATH", RUSTFLAGS = "-C target-feature=
 
 [tool.cibuildwheel.macos]
 archs = ["native"]
+# The lowest macOS of the Rust compiler on x86_64. The default of cibuildwheel for CPython 3.11 is 10.9. The wheel then
+# claims 10.9, its module needs 10.12, and delocate rejects it. cibuildwheel raises the value where a build needs a later
+# macOS, for example 11.0 on arm64.
+environment = { MACOSX_DEPLOYMENT_TARGET = "10.12" }
 
 [tool.cibuildwheel.windows]
 archs = ["AMD64"]
