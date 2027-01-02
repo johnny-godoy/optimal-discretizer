@@ -242,6 +242,24 @@ def test_large_groups_below_the_overflow_limit_are_separated() -> None:
     assert clustering.labels.tolist() == [0, 1, 0, 1, 1]
 
 
+# The exponents of the smallest subnormal number, of a number whose square underflows, and of two ordinary numbers.
+@pytest.mark.parametrize("exponent", [-1074, -600, -3, 500])
+def test_a_power_of_two_as_unit_keeps_the_labels(exponent: int) -> None:
+    # Guard: the squares of values below about 1e-160 underflowed to 0, and the labels were [0, 1, 1, 1, 1, 1].
+    values = np.array([0.0, 0.0, 2.0, 10.0, 11.0, 12.0])
+    clustering = kmeans_1d(np.ldexp(values, exponent), 2)
+    assert clustering.labels.tolist() == [0, 0, 0, 1, 1, 1]
+    assert clustering.centroids[1] == np.ldexp(11.0, exponent)
+
+
+@pytest.mark.parametrize("sign", [-1.0, 1.0])
+def test_tiny_values_of_one_sign_are_separated(sign: float) -> None:
+    clustering = kmeans_1d(sign * np.array([1e-170, 1.1e-170, 5e-170, 5.1e-170]), 2)
+    assert len(set(clustering.labels[:2].tolist())) == 1
+    assert len(set(clustering.labels[2:].tolist())) == 1
+    assert clustering.labels[0] != clustering.labels[3]
+
+
 def test_two_dimensional_input_is_rejected() -> None:
     with pytest.raises(InputShapeError, match="must have 1 dimension"):
         kmeans_1d([[1.0, 2.0]], 1)

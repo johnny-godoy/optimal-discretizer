@@ -40,7 +40,8 @@ class Clustering1D:
     centroids: numpy.ndarray of float64, shape (n_clusters,)
         The mean of each cluster, in increasing order.
     inertia: float
-        The sum of squared distances from each value to the centroid of its cluster.
+        The sum of squared distances from each value to the centroid of its cluster. It is 0 if the sum is smaller than
+        the smallest ``float``, which is the case for values below about 1e-162.
 
     """
 
@@ -91,6 +92,28 @@ def _checked_values(values: npt.ArrayLike) -> npt.NDArray[np.float64]:
     return array
 
 
+def _with_unit_magnitude(values: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+    """Multiply the values by the power of two that puts the largest magnitude into [0.5, 1).
+
+    The kernel squares the values, and the squares of values below about 1e-160 underflow to 0. A common factor does not
+    change which partition is the best (``codeStarts_mul_le_clusterCost`` in ``proofs/``), and a power of two adds no
+    rounding error, except to a value that is below about 1e-307 times the largest one.
+
+    Parameters
+    ----------
+    values: numpy.ndarray of float64
+        Finite values, at least one.
+
+    Returns
+    -------
+    numpy.ndarray of float64
+        The scaled values, in the same order.
+
+    """
+    _, exponent = math.frexp(float(np.abs(values).max()))
+    return np.ldexp(values, -exponent)
+
+
 def kmeans_1d(values: npt.ArrayLike, n_clusters: int) -> Clustering1D:
     """Cluster one-dimensional values into exactly ``n_clusters`` non-empty clusters with the smallest inertia.
 
@@ -134,7 +157,7 @@ def kmeans_1d(values: npt.ArrayLike, n_clusters: int) -> Clustering1D:
     order = np.argsort(array, kind="stable")
     sorted_values = array[order]
     starts = np.empty(n_clusters, dtype=np.intp)
-    optimal_starts(sorted_values, starts)
+    optimal_starts(_with_unit_magnitude(sorted_values), starts)
     counts = np.diff(starts, append=sample_count)
     # The mean of a run of sorted values lies between its first and its last value. Rounding can push it out of that
     # range by an ulp, and then two clusters of equal values have centroids out of order. Clipping removes only the
