@@ -59,11 +59,13 @@ impl Scalar for f64 {
 
     #[expect(
         clippy::as_conversions,
+        clippy::cast_possible_wrap,
         clippy::cast_precision_loss,
-        reason = "a count of values in memory is below 2^53, so the conversion is exact"
+        reason = "a count of values in memory is below 2^53, so both conversions are exact"
     )]
     fn from_count(count: usize) -> Self {
-        count as Self
+        // x86-64 converts a signed integer with one instruction and an unsigned integer with a branch.
+        count as isize as Self
     }
 
     fn plus(self, other: Self) -> Self {
