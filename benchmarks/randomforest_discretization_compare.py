@@ -10,6 +10,7 @@ Reads the JSONL produced by ``randomforest_discretization_benchmark.py`` and:
   - ``rf_speed_quality_pareto.html``  — scatter with Pareto frontier marked
 """
 
+import itertools
 import operator
 import sys
 from collections.abc import Callable, Sequence
@@ -580,33 +581,32 @@ def _pareto_traces(view: DatasetView, speed_key: str, speed_metric: str, *, firs
     """
     flags = pareto_front(view.aggregated, speed_key=speed_key, quality_key=view.quality_key)
     traces = []
-    for variant in sorted(VARIANT_COLORS):
-        for on_front in (False, True):
-            points = [
-                record
-                for record, flag in zip(view.aggregated, flags, strict=True)
-                if record["variant"] == variant and flag == on_front
-            ]
-            if not points:
-                continue
-            marker: dict[str, Any] = {"color": VARIANT_COLORS[variant], "size": 8, "opacity": 0.4}
-            if on_front:
-                marker = {"color": VARIANT_COLORS[variant], "size": 14, "symbol": "star", "line": {"width": 1}}
-            name = f"{variant} (Pareto)" if on_front else variant
-            traces.append(
-                go.Scatter(
-                    x=[record[speed_key] for record in points],
-                    y=[record[view.quality_key] for record in points],
-                    mode="markers",
-                    name=name,
-                    marker=marker,
-                    legendgroup=name,
-                    showlegend=first_row,
-                    text=[_bins_text(record) for record in points],
-                    hovertemplate=f"{speed_metric}=%{{x:.4f}}<br>{view.quality_label}=%{{y:.4f}}"
-                    f"<br>n_bins=%{{text}}<extra>{name}</extra>",
-                ),
-            )
+    for variant, on_front in itertools.product(sorted(VARIANT_COLORS), (False, True)):
+        points = [
+            record
+            for record, flag in zip(view.aggregated, flags, strict=True)
+            if record["variant"] == variant and flag == on_front
+        ]
+        if not points:
+            continue
+        marker: dict[str, Any] = {"color": VARIANT_COLORS[variant], "size": 8, "opacity": 0.4}
+        if on_front:
+            marker = {"color": VARIANT_COLORS[variant], "size": 14, "symbol": "star", "line": {"width": 1}}
+        name = f"{variant} (Pareto)" if on_front else variant
+        traces.append(
+            go.Scatter(
+                x=[record[speed_key] for record in points],
+                y=[record[view.quality_key] for record in points],
+                mode="markers",
+                name=name,
+                marker=marker,
+                legendgroup=name,
+                showlegend=first_row,
+                text=[_bins_text(record) for record in points],
+                hovertemplate=f"{speed_metric}=%{{x:.4f}}<br>{view.quality_label}=%{{y:.4f}}"
+                f"<br>n_bins=%{{text}}<extra>{name}</extra>",
+            ),
+        )
     return traces
 
 

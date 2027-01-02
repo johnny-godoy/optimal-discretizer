@@ -43,10 +43,10 @@ def test_the_estimator_passes_the_checks_of_scikit_learn(
 def test_fit_stores_the_exact_clustering_of_each_feature() -> None:
     data = random_data()
     discretizer = OptimalDiscretizer(n_bins=4).fit(data)
-    for feature_index in range(data.shape[1]):
-        clustering = kmeans_1d(data[:, feature_index], 4)
-        np.testing.assert_array_equal(discretizer.centroids_[feature_index], clustering.centroids)
-        assert discretizer.inertia_[feature_index] == pytest.approx(clustering.inertia)
+    for values, centroids, inertia in zip(data.T, discretizer.centroids_, discretizer.inertia_, strict=True):
+        clustering = kmeans_1d(values, 4)
+        np.testing.assert_array_equal(centroids, clustering.centroids)
+        assert inertia == pytest.approx(clustering.inertia)
     assert discretizer.n_bins_.tolist() == [4, 4, 4]
     assert discretizer.n_features_in_ == 3
 
@@ -55,8 +55,8 @@ def test_transform_assigns_each_training_value_to_its_cluster() -> None:
     data = random_data()
     discretizer = OptimalDiscretizer(n_bins=5).fit(data)
     bins = discretizer.transform(data)
-    for feature_index in range(data.shape[1]):
-        np.testing.assert_array_equal(bins[:, feature_index], kmeans_1d(data[:, feature_index], 5).labels)
+    for values, labels in zip(data.T, bins.T, strict=True):
+        np.testing.assert_array_equal(labels, kmeans_1d(values, 5).labels)
 
 
 def test_transform_gives_ordered_bins_from_zero() -> None:
