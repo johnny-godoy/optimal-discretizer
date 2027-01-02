@@ -222,7 +222,19 @@ its intervals, last interval first (`IsPartition`), and its cost is the sum of $
   #step(1, 4)[#qed[steps 1 to 3 and the theorem on the arrays of the code]]
 ]
 
-The Python wrapper `kmeans_1d` sorts the values, calls `optimal_starts`, and returns the mean of each interval as its
+#theorem("common factor", lean: ("OptimalDiscretizerProofs/KMeans1D/Optimality.lean",
+  "codeStarts_mul_le_clusterCost"))[
+  Let $c > 0$. The partition of `optimal_starts` for the values $c x_i$ is a global minimum of the k-means objective of
+  the values $x_i$.
+]
+
+#proof[
+  The factor $c$ multiplies the cost of each interval and the objective of each clustering by $c^2$ (`cost_mul`). By
+  Theorem 7, the partition is a global minimum for the values $c x_i$. Divide by $c^2 > 0$.
+]
+
+The Python wrapper `kmeans_1d` sorts the values, multiplies them by the power of two that puts the largest magnitude into
+$[1/2, 1)$ (`_with_unit_magnitude`, Theorem 8), calls `optimal_starts`, and returns the mean of each interval as its
 centroid. The mean is the best center of an interval, so the labels and centroids of `kmeans_1d` reach the bound of
 Theorem 7. The wrapper is not in the Lean model; the unit tests of `tests/unit/optimal_discretizer/domain/` compare
 it with a plain $O(k n^2)$ dynamic program and with a search over every clustering.
@@ -245,7 +257,7 @@ it with a plain $O(k n^2)$ dynamic program and with a search over every clusteri
 
 = Computer check <sec-check>
 
-`just proofs` runs `lake build` in `proofs/`. `Axioms.lean` prints the axioms of the nine main theorems. Each list
+`just proofs` runs `lake build` in `proofs/`. `Axioms.lean` prints the axioms of the ten main theorems. Each list
 holds only `propext`, `Classical.choice` and `Quot.sound`, and the build reports success. The workflow
 `.github/workflows/proofs.yml` runs the same build, and it fails on any other axiom and on `sorry`.
 
@@ -257,7 +269,7 @@ holds only `propext`, `Classical.choice` and `Quot.sound`, and the build reports
 
 == Versions and commit
 
-The proof is checked at commit `cc8c270` of `johnny-godoy/optimal-discretizer`, with Lean `v4.35.0`
+The proof is checked at commit `5bc5ab6` of `johnny-godoy/optimal-discretizer`, with Lean `v4.35.0`
 (`proofs/lean-toolchain`) and Mathlib `v4.35.0` (`proofs/lakefile.toml`, `proofs/lake-manifest.json`).
 
 == Commands from a clean clone
@@ -269,7 +281,7 @@ lake exe cache get   # download the Mathlib cache; do not build Mathlib from sou
 lake build
 ```
 
-The expected output has nine lines of the first form below, one for each main theorem, then six lines for the
+The expected output has ten lines of the first form below, one for each main theorem, then six lines for the
 theorems about the Rust kernel, and this last line:
 
 ```text
@@ -294,4 +306,5 @@ Build completed successfully (9335 jobs).
   [Theorem 5 (total monotonicity)], [`Model.layerMatrix_totallyMonotone`],
   [Theorem 6 (the arrays of the code)], [`Model.codeLayer_eq_layer`, `Model.optimal_starts_isLeast`],
   [Theorem 7 (global optimum)], [`Optimality.codeStarts_le_clusterCost`],
+  [Theorem 8 (common factor)], [`Optimality.codeStarts_mul_le_clusterCost`],
 )

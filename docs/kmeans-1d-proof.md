@@ -15,6 +15,8 @@ For sorted values $x_0 \le \dots \le x_{n-1}$ and $1 \le k \le n$, in exact arit
   (`codeStarts_le_clusterCost`).
 - **Contiguity.** Each clustering has a clustering with contiguous clusters and the same centers that costs no more
   (`exists_contiguous_le`).
+- **Common factor.** The best partition of the values times a positive number is a best partition of the values
+  (`codeStarts_mul_le_clusterCost`). `kmeans_1d` scales the values by a power of two, so that no square underflows.
 - **Dynamic program.** The layers of the dynamic program give the smallest cost of a partition into contiguous,
   non-empty intervals, and the walk back of the code reaches it (`layer_isLeast`, `backtrack_spec`).
 - **Total monotonicity.** The matrix that the code searches in each layer is totally monotone, by the quadrangle
