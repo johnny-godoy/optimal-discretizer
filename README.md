@@ -154,10 +154,10 @@ changes, commits and pull requests.
 ## Release
 
 <!-- --8<-- [start:release] -->
-After each green CI run on `main`, the release workflow gives the changelog fragments a version, tags it, builds the
-wheels with cibuildwheel and the source distribution, checks them, and creates the GitHub release with checksums and
-an SBOM. It uploads the files to PyPI with trusted publishing only if the repository variable `PUBLISH_TO_PYPI` is
-`true`.
+After each green CI run on `main`, the release workflow gives the changelog fragments a version. It builds the wheels with
+cibuildwheel and the source distribution, and it checks them. Only then does it push the release commit and the tag,
+and create the GitHub release with checksums and an SBOM. So a failed check leaves `main` and the tags unchanged. It
+uploads the files to PyPI with trusted publishing only if the repository variable `PUBLISH_TO_PYPI` is `true`.
 
 An Intel runner cross-builds the wheels for macOS on arm64, because GitHub often has no arm64 macOS runner. The workflow
 `macos-arm64-daily.yml` runs the tests on those wheels each day, and it opens an issue if a test fails.
