@@ -1,13 +1,16 @@
 # The Rust code of optimal-discretizer. rust/kernels holds the kernel, which Charon and Aeneas translate to Lean for the
-# proofs of proofs/. rust/guards holds the check of its inputs, whose contract Verus proves.
+# proofs of proofs/. rust/guards holds the check of its inputs, whose contract Verus proves. rust/binding is the Python
+# module optimal_discretizer.domain.optimal_partition, which maturin builds (pyproject.toml).
 [workspace]
-members = ["rust/kernels", "rust/guards"]
+members = ["rust/kernels", "rust/guards", "rust/binding"]
 resolver = "2"
 
 [profile.release]
 # One codegen unit and link-time optimization give the smallest and fastest module. The build stays short.
 codegen-units = 1
 lto = true
+# The module ships in the wheels. Symbols make it larger, and pydistcheck in release.yml fails on debug symbols.
+strip = "symbols"
 
 # The lints of every crate. Each group is on, and each crate takes the table with `[lints] workspace = true`.
 [workspace.lints.rust]
