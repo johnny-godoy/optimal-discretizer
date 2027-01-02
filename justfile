@@ -53,9 +53,9 @@ rust:
     cargo test --workspace --locked
     RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
 
-# Prove the contracts of rust/guards. Needs `cargo-verus` on the path; see rust/README.md.
+# Check the pins of Verus, and prove the contracts of rust/guards. Needs `cargo-verus` on the path; see rust/README.md.
 verus:
-    cargo verus verify --package optimal-discretizer-guards --locked
+    uv run --frozen python -m scripts.check_verus
 
 # Translate rust/kernels to Lean. Needs Charon and Aeneas; see proofs/README.md.
 translate:

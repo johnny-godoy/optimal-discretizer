@@ -2156,6 +2156,11 @@ test = [
     { name = "pytest-cov" },
     { name = "sybil" },
 ]
+verify = [
+    { name = "attrs" },
+    { name = "cyclopts" },
+    { name = "orjson" },
+]
 wheel-test = [
     { name = "hypothesis" },
     { name = "pytest" },
@@ -2217,6 +2222,11 @@ test = [
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "sybil", specifier = ">=10.1.0" },
+]
+verify = [
+    { name = "attrs", specifier = ">=26.1.0" },
+    { name = "cyclopts", specifier = ">=5.2.0" },
+    { name = "orjson", specifier = ">=3.13.0" },
 ]
 wheel-test = [
     { name = "hypothesis", specifier = ">=6.170.1" },
