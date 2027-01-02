@@ -207,7 +207,7 @@ theorem optimal_starts_optimal (hx : Monotone x) {count interval_count : ℕ} {v
 def float : Arithmetic Float where
   zero := Float.ofBits 0
   infinity := core.f64.F64.INFINITY
-  fromCount count := UScalar.toFloat (⟨BitVec.ofNat _ count⟩ : Usize)
+  fromCount count := IScalar.toFloat (UScalar.hcast .Isize (⟨BitVec.ofNat _ count⟩ : Usize))
   plus := Float.add
   minus := Float.sub
   times := Float.mul
@@ -219,8 +219,13 @@ theorem float_computes : Computes F64.Insts.Optimal_discretizer_kernelsScalar fl
   from_count count := by
     have hsame : (⟨BitVec.ofNat _ count.val⟩ : Usize) = count := congrArg UScalar.mk (BitVec.eq_of_toNat_eq (by
         rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt count.bv.isLt))
-    change ok (UScalar.toFloat count) = ok (UScalar.toFloat (⟨BitVec.ofNat _ count.val⟩ : Usize))
-    rw [hsame]
+    have hnumber : float.fromCount count.val = IScalar.toFloat (UScalar.hcast .Isize count) := by
+      change IScalar.toFloat (UScalar.hcast .Isize (⟨BitVec.ofNat _ count.val⟩ : Usize)) = _
+      rw [hsame]
+    change F64.Insts.Optimal_discretizer_kernelsScalar.from_count count = _
+    unfold F64.Insts.Optimal_discretizer_kernelsScalar.from_count
+    rw [hnumber]
+    simp [lift]
   plus _ _ := rfl
   minus _ _ := rfl
   times _ _ := rfl

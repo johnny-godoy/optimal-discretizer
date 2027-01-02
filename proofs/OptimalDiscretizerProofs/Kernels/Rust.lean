@@ -35,46 +35,47 @@ structure Scalar (Self : Type _) where
   is_less : Self → Self → Result Bool
 
 /-- [optimal_discretizer_kernels::{impl optimal_discretizer_kernels::Scalar for f64}::is_less]:
-    Source: 'rust/kernels/src/lib.rs', lines 85:4-87:5
+    Source: 'rust/kernels/src/lib.rs', lines 87:4-89:5
     Visibility: public -/
 def F64.Insts.Optimal_discretizer_kernelsScalar.is_less
   (self : Float) (other : Float) : Result Bool := do
   ok (self < other)
 
 /-- [optimal_discretizer_kernels::{impl optimal_discretizer_kernels::Scalar for f64}::divided_by]:
-    Source: 'rust/kernels/src/lib.rs', lines 81:4-83:5
+    Source: 'rust/kernels/src/lib.rs', lines 83:4-85:5
     Visibility: public -/
 def F64.Insts.Optimal_discretizer_kernelsScalar.divided_by
   (self : Float) (other : Float) : Result Float := do
   ok (Float.div self other)
 
 /-- [optimal_discretizer_kernels::{impl optimal_discretizer_kernels::Scalar for f64}::times]:
-    Source: 'rust/kernels/src/lib.rs', lines 77:4-79:5
+    Source: 'rust/kernels/src/lib.rs', lines 79:4-81:5
     Visibility: public -/
 def F64.Insts.Optimal_discretizer_kernelsScalar.times
   (self : Float) (other : Float) : Result Float := do
   ok (Float.mul self other)
 
 /-- [optimal_discretizer_kernels::{impl optimal_discretizer_kernels::Scalar for f64}::minus]:
-    Source: 'rust/kernels/src/lib.rs', lines 73:4-75:5
+    Source: 'rust/kernels/src/lib.rs', lines 75:4-77:5
     Visibility: public -/
 def F64.Insts.Optimal_discretizer_kernelsScalar.minus
   (self : Float) (other : Float) : Result Float := do
   ok (Float.sub self other)
 
 /-- [optimal_discretizer_kernels::{impl optimal_discretizer_kernels::Scalar for f64}::plus]:
-    Source: 'rust/kernels/src/lib.rs', lines 69:4-71:5
+    Source: 'rust/kernels/src/lib.rs', lines 71:4-73:5
     Visibility: public -/
 def F64.Insts.Optimal_discretizer_kernelsScalar.plus
   (self : Float) (other : Float) : Result Float := do
   ok (Float.add self other)
 
 /-- [optimal_discretizer_kernels::{impl optimal_discretizer_kernels::Scalar for f64}::from_count]:
-    Source: 'rust/kernels/src/lib.rs', lines 65:4-67:5
+    Source: 'rust/kernels/src/lib.rs', lines 66:4-69:5
     Visibility: public -/
 def F64.Insts.Optimal_discretizer_kernelsScalar.from_count
   (count : Std.Usize) : Result Float := do
-  ok (UScalar.toFloat count)
+  let i ← lift (UScalar.hcast .Isize count)
+  ok (IScalar.toFloat i)
 
 /-- [optimal_discretizer_kernels::{impl optimal_discretizer_kernels::Scalar for f64}::infinity]:
     Source: 'rust/kernels/src/lib.rs', lines 56:4-58:5
@@ -89,7 +90,7 @@ def F64.Insts.Optimal_discretizer_kernelsScalar.zero : Result Float := do
   ok (Float.ofBits 0)
 
 /-- Trait implementation: [optimal_discretizer_kernels::{impl optimal_discretizer_kernels::Scalar for f64}]
-    Source: 'rust/kernels/src/lib.rs', lines 51:0-88:1 -/
+    Source: 'rust/kernels/src/lib.rs', lines 51:0-90:1 -/
 @[reducible]
 def F64.Insts.Optimal_discretizer_kernelsScalar : Scalar Float := {
   coremarkerCopyInst := core.marker.CopyF64
@@ -104,7 +105,7 @@ def F64.Insts.Optimal_discretizer_kernelsScalar : Scalar Float := {
 }
 
 /-- [optimal_discretizer_kernels::Boundary]
-    Source: 'rust/kernels/src/lib.rs', lines 94:0-101:1
+    Source: 'rust/kernels/src/lib.rs', lines 96:0-103:1
     Visibility: public -/
 structure Boundary (Number : Type _) where
   sum : Number
@@ -112,7 +113,7 @@ structure Boundary (Number : Type _) where
   cost : Number
 
 /-- [optimal_discretizer_kernels::interval_cost]:
-    Source: 'rust/kernels/src/lib.rs', lines 105:0-116:1
+    Source: 'rust/kernels/src/lib.rs', lines 107:0-118:1
     Visibility: public -/
 def interval_cost
   {Number : Type _} (ScalarInst : Scalar Number)
@@ -139,7 +140,7 @@ def interval_cost
   else ok t2
 
 /-- [optimal_discretizer_kernels::matrix_entry]:
-    Source: 'rust/kernels/src/lib.rs', lines 120:0-126:1
+    Source: 'rust/kernels/src/lib.rs', lines 122:0-128:1
     Visibility: public -/
 def matrix_entry
   {Number : Type _} (ScalarInst : Scalar Number)
@@ -155,7 +156,7 @@ def matrix_entry
     ScalarInst.plus b.cost t
 
 /-- [optimal_discretizer_kernels::is_better]:
-    Source: 'rust/kernels/src/lib.rs', lines 130:0-132:1
+    Source: 'rust/kernels/src/lib.rs', lines 132:0-134:1
     Visibility: public -/
 def is_better
   {Number : Type _} (ScalarInst : Scalar Number)
@@ -168,7 +169,7 @@ def is_better
   ScalarInst.is_less t t1
 
 /-- [optimal_discretizer_kernels::surviving_count]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 1:0-149:5
+    Source: 'rust/kernels/src/lib.rs', lines 1:0-151:5
     Visibility: public -/
 @[rust_loop]
 def surviving_count_loop
@@ -194,7 +195,7 @@ def surviving_count_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::surviving_count]:
-    Source: 'rust/kernels/src/lib.rs', lines 138:0-151:1
+    Source: 'rust/kernels/src/lib.rs', lines 140:0-153:1
     Visibility: public -/
 @[reducible]
 def surviving_count
@@ -208,7 +209,7 @@ def surviving_count
     kept_count
 
 /-- [optimal_discretizer_kernels::reduce]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 166:4-174:5
+    Source: 'rust/kernels/src/lib.rs', lines 168:4-176:5
     Visibility: public -/
 @[rust_loop]
 def reduce_loop
@@ -241,7 +242,7 @@ def reduce_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::reduce]:
-    Source: 'rust/kernels/src/lib.rs', lines 157:0-176:1
+    Source: 'rust/kernels/src/lib.rs', lines 159:0-178:1
     Visibility: public -/
 @[reducible]
 def reduce
@@ -254,7 +255,7 @@ def reduce
     0#usize
 
 /-- [optimal_discretizer_kernels::scan_row]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 1:0-200:5
+    Source: 'rust/kernels/src/lib.rs', lines 1:0-202:5
     Visibility: public -/
 @[rust_loop]
 def scan_row_loop
@@ -285,7 +286,7 @@ def scan_row_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::scan_row]:
-    Source: 'rust/kernels/src/lib.rs', lines 182:0-202:1
+    Source: 'rust/kernels/src/lib.rs', lines 184:0-204:1
     Visibility: public -/
 def scan_row
   {Number : Type _} (ScalarInst : Scalar Number)
@@ -300,7 +301,7 @@ def scan_row
     best_column best_value
 
 /-- [optimal_discretizer_kernels::interpolate]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 217:4-224:5
+    Source: 'rust/kernels/src/lib.rs', lines 219:4-226:5
     Visibility: public -/
 @[rust_loop]
 def interpolate_loop
@@ -336,7 +337,7 @@ def interpolate_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::interpolate]:
-    Source: 'rust/kernels/src/lib.rs', lines 207:0-225:1
+    Source: 'rust/kernels/src/lib.rs', lines 209:0-227:1
     Visibility: public -/
 @[reducible]
 def interpolate
@@ -350,7 +351,7 @@ def interpolate
     argmin 0#usize 0#usize
 
 /-- [optimal_discretizer_kernels::smawk]:
-    Source: 'rust/kernels/src/lib.rs', lines 230:0-246:1
+    Source: 'rust/kernels/src/lib.rs', lines 232:0-248:1
     Visibility: public -/
 def smawk
   {Number : Type _} (ScalarInst : Scalar Number)
@@ -379,7 +380,7 @@ def smawk
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::mean]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 253:4-256:5
+    Source: 'rust/kernels/src/lib.rs', lines 255:4-258:5
     Visibility: public -/
 @[rust_loop]
 def mean_loop
@@ -398,7 +399,7 @@ def mean_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::mean]:
-    Source: 'rust/kernels/src/lib.rs', lines 250:0-258:1
+    Source: 'rust/kernels/src/lib.rs', lines 252:0-260:1
     Visibility: public -/
 def mean
   {Number : Type _} (ScalarInst : Scalar Number) (values : Slice Number) :
@@ -411,7 +412,7 @@ def mean
   ScalarInst.divided_by total1 t
 
 /-- [optimal_discretizer_kernels::value_boundaries]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 268:4-274:5
+    Source: 'rust/kernels/src/lib.rs', lines 270:4-276:5
     Visibility: public -/
 @[rust_loop]
 def value_boundaries_loop
@@ -440,7 +441,7 @@ def value_boundaries_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::value_boundaries]:
-    Source: 'rust/kernels/src/lib.rs', lines 262:0-276:1
+    Source: 'rust/kernels/src/lib.rs', lines 264:0-278:1
     Visibility: public -/
 def value_boundaries
   {Number : Type _} (ScalarInst : Scalar Number) (values : Slice Number)
@@ -458,7 +459,7 @@ def value_boundaries
   value_boundaries_loop ScalarInst t values center boundaries1 sum sum 0#usize
 
 /-- [optimal_discretizer_kernels::first_layer]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 283:4-286:5
+    Source: 'rust/kernels/src/lib.rs', lines 285:4-288:5
     Visibility: public -/
 @[rust_loop]
 def first_layer_loop
@@ -477,7 +478,7 @@ def first_layer_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::first_layer]:
-    Source: 'rust/kernels/src/lib.rs', lines 280:0-288:1
+    Source: 'rust/kernels/src/lib.rs', lines 282:0-290:1
     Visibility: public -/
 def first_layer
   {Number : Type _} (ScalarInst : Scalar Number)
@@ -488,7 +489,7 @@ def first_layer
   first_layer_loop ScalarInst boundaries value_count costs 0#usize
 
 /-- [optimal_discretizer_kernels::store_costs]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 293:4-296:5
+    Source: 'rust/kernels/src/lib.rs', lines 295:4-298:5
     Visibility: public -/
 @[rust_loop]
 def store_costs_loop
@@ -508,7 +509,7 @@ def store_costs_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::store_costs]:
-    Source: 'rust/kernels/src/lib.rs', lines 291:0-297:1
+    Source: 'rust/kernels/src/lib.rs', lines 293:0-299:1
     Visibility: public -/
 @[reducible]
 def store_costs
@@ -519,7 +520,7 @@ def store_costs
   store_costs_loop costs boundaries 0#usize
 
 /-- [optimal_discretizer_kernels::column_range]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 304:4-307:5
+    Source: 'rust/kernels/src/lib.rs', lines 306:4-309:5
     Visibility: public -/
 @[rust_loop]
 def column_range_loop
@@ -536,7 +537,7 @@ def column_range_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::column_range]:
-    Source: 'rust/kernels/src/lib.rs', lines 301:0-309:1
+    Source: 'rust/kernels/src/lib.rs', lines 303:0-311:1
     Visibility: public -/
 def column_range
   (first : Std.Usize) («end» : Std.Usize) :
@@ -547,7 +548,7 @@ def column_range
   column_range_loop «end» columns first
 
 /-- [optimal_discretizer_kernels::next_layer]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 325:4-332:5
+    Source: 'rust/kernels/src/lib.rs', lines 327:4-334:5
     Visibility: public -/
 @[rust_loop]
 def next_layer_loop
@@ -575,7 +576,7 @@ def next_layer_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::next_layer]:
-    Source: 'rust/kernels/src/lib.rs', lines 315:0-334:1
+    Source: 'rust/kernels/src/lib.rs', lines 317:0-336:1
     Visibility: public -/
 def next_layer
   {Number : Type _} (ScalarInst : Scalar Number)
@@ -594,7 +595,7 @@ def next_layer
   ok (costs1, choices1)
 
 /-- [optimal_discretizer_kernels::walk_back]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 343:4-348:5
+    Source: 'rust/kernels/src/lib.rs', lines 345:4-350:5
     Visibility: public -/
 @[rust_loop]
 def walk_back_loop
@@ -615,7 +616,7 @@ def walk_back_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::walk_back]:
-    Source: 'rust/kernels/src/lib.rs', lines 340:0-350:1
+    Source: 'rust/kernels/src/lib.rs', lines 342:0-352:1
     Visibility: public -/
 def walk_back
   (choices : Slice Std.Usize) (value_count : Std.Usize)
@@ -629,7 +630,7 @@ def walk_back
   Slice.update starts1 0#usize 0#usize
 
 /-- [optimal_discretizer_kernels::optimal_starts]: loop 0:
-    Source: 'rust/kernels/src/lib.rs', lines 366:4-372:5
+    Source: 'rust/kernels/src/lib.rs', lines 368:4-374:5
     Visibility: public -/
 @[rust_loop]
 def optimal_starts_loop
@@ -661,7 +662,7 @@ def optimal_starts_loop
 partial_fixpoint
 
 /-- [optimal_discretizer_kernels::optimal_starts]:
-    Source: 'rust/kernels/src/lib.rs', lines 358:0-375:1
+    Source: 'rust/kernels/src/lib.rs', lines 360:0-377:1
     Visibility: public -/
 def optimal_starts
   {Number : Type _} (ScalarInst : Scalar Number) (sorted_values : Slice Number)
