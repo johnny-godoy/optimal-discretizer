@@ -30,9 +30,11 @@ CI runs `lake build` and translates `rust/kernels` again when the Lean files, th
 Install [elan](https://github.com/leanprover/elan), the Lean version manager. If elan is not available, install the
 release of `lean-toolchain` from the Lean release page and put its `bin` directory on `PATH`. Run
 `lake exe cache get` in `proofs/` to download the Mathlib cache, then run `just proofs`. Do not build Mathlib from
-source: it takes hours. The build must
-end with `Build completed successfully`. Each `#print axioms` line may list only `propext`, `Classical.choice` and
-`Quot.sound`.
+source: it takes hours.
+
+`just proofs` runs `lake build` and reads its log. It fails if a theorem uses `sorry` or an axiom other than `propext`,
+`Classical.choice` and `Quot.sound`. It also fails on a warning of a Lean file of this repository, because a linter of
+Mathlib gives a warning for a proof that the next release can break. `.claude/rules/lean.md` has the rules for the code.
 
 ## Translate the Rust kernel
 

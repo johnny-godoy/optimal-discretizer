@@ -207,7 +207,8 @@ theorem value_boundaries_spec (hcomputes : Computes scalar arithmetic) {values :
   step as ⟨size, hsize⟩
   simp only [hcomputes.zero, hcomputes.infinity]
   have hroom : (alloc.vec.Vec.with_capacity (Boundary Number) size).val.length < Usize.max := by
-    simp [alloc.vec.Vec.with_capacity]; scalar_tac
+    simp only [alloc.vec.Vec.with_capacity, alloc.vec.Vec.from_val, List.length_nil]
+    scalar_tac
   step as ⟨boundaries, hboundaries⟩
   apply value_boundaries_loop_spec hcomputes hvalues center hmax boundaries 0#usize (by simp)
   rw [hboundaries]

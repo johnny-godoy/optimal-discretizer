@@ -61,6 +61,9 @@ verus:
 translate:
     proofs/translate.sh
 
-# Check the Lean proofs. Needs elan; see proofs/README.md.
+# Build the Lean proofs, and fail on a new axiom or a warning. Needs elan; see proofs/README.md.
 proofs:
-    cd proofs && lake build
+    mkdir -p target
+    (cd proofs && lake build) 2>&1 | tee target/lake-build.log
+    python3 -m scripts.check_lean_axioms target/lake-build.log
+    python3 -m scripts.check_lean_warnings target/lake-build.log
