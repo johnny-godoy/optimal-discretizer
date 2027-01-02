@@ -12,6 +12,7 @@ each workaround. A warning fails CI, as a ruff finding does.
 | `autoImplicit = false` | `proofs/lakefile.toml` | Each variable has a binder. A typo does not become a new implicit argument. | Each `lake build`. |
 | Warning check | `scripts/check_lean_warnings.py` | A warning or an error of a Lean file of this repository fails the job. | The job `lake build` of `proofs.yml`. |
 | Axiom check | `scripts/check_lean_axioms.py` | No `sorry` and no new axiom (`proofs.md`). | The job `lake build` of `proofs.yml`. |
+| Independent kernels | `scripts/check_lean_kernels.py` | Every proof passes in each kernel that Lean ships, and each main statement agrees with `proofs/statements.lock`. | The job `lake build` of `proofs.yml`. |
 | Size check | `scripts/check_size.py` | A file of at most 800 lines, and a declaration of at most 100 lines from its keyword to its last line. | The `check-size` hook. |
 | Line check | `scripts/check_line_length.py` | A line of at most 120 characters, as in the Python and the Rust code. | The `check-line-length` hook. |
 | Ignore check | `scripts/check_native_ignores.py` | Each workaround has a reason, and no linter is turned off too often. | The `check-native-ignores` hook. |
@@ -31,6 +32,19 @@ to another project and stay as they are.
 - Keep each declaration at 100 lines or fewer. Move a step with a name of its own into a lemma above it.
 - Wrap a line at 120 characters. Indent a continuation line by four spaces, or by two more than the tactic block.
 
+## Keep the claims true
+
+- `#print axioms` can be fooled, so CI also replays each proof in the other kernels of Lean (`proofs/README.md`). Do not
+  weaken that check, and do not remove its negative test `proofs/checks/KernelBypass.lean`: a check that accepts a false
+  theorem shows nothing.
+- `proofs/statements.lock` holds what the main theorems say. If it fails, a statement or a definition under it has
+  another meaning. Name each changed line to the user, say what it means for the claim, and write the lock with
+  `just proofs-kernels --update-lock` only after the user approves. A new theorem only adds lines, and needs no
+  approval. The line `library` changes with the pin of Lean, Mathlib or Aeneas.
+- A theorem with many hypotheses needs a witness: a theorem that applies it to one small input
+  (`OptimalDiscretizerProofs/Kernels/Witnesses.lean`). Hypotheses that contradict each other make a theorem true and
+  empty, and no kernel reports it.
+
 ## Silence a linter
 
 - Fix the proof first. A linter of the Mathlib set marks a proof that breaks with the next Mathlib release.
@@ -43,7 +57,8 @@ to another project and stay as they are.
 ## Check
 
 ```bash
-just proofs   # lake build, then the axiom check and the warning check
+just proofs           # lake build, then the axiom check and the warning check
+just proofs-kernels   # the independent kernels and the statement lock; needs bubblewrap
 ```
 
 `prek run --all-files` runs the size, line and ignore checks. It does not run `lake build`, because the build takes

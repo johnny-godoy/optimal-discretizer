@@ -67,3 +67,7 @@ proofs:
     (cd proofs && lake build) 2>&1 | tee target/lake-build.log
     python3 -m scripts.check_lean_axioms target/lake-build.log
     python3 -m scripts.check_lean_warnings target/lake-build.log
+
+# Replay the built proofs in each kernel of Lean, and compare the statements with the lock. Run `just proofs` first.
+proofs-kernels *args:
+    uv run --frozen python -m scripts.check_lean_kernels {{args}}
