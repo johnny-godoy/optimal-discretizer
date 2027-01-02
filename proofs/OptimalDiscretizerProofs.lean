@@ -11,4 +11,5 @@ import OptimalDiscretizerProofs.Kernels.SmawkChoice
 import OptimalDiscretizerProofs.Kernels.Program
 import OptimalDiscretizerProofs.Kernels.OptimalStarts
 import OptimalDiscretizerProofs.Kernels.Optimality
+import OptimalDiscretizerProofs.Kernels.Witnesses
 import OptimalDiscretizerProofs.Kernels.Axioms
