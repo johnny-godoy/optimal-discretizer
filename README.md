@@ -139,13 +139,14 @@ the Rust code, run `just sync` again to compile it. `just` lists every recipe.
 | --- | --- |
 | `just check` | Runs every prek hook on every file. |
 | `just clones` | Fails on a copy-paste clone that `origin/main` lacks. |
-| `just test` | Runs the unit tests with the 100% branch coverage gate. |
+| `just test` | Runs the unit, contract and API tests with the 100% branch coverage gate. |
 | `just test-docs` | Runs the code examples of the docs and the docstrings. |
 | `just test-one <test>` | Runs one test without the coverage gate. |
 | `just mutate` | Runs mutation testing on the lines that changed since `origin/main`. |
 | `just docs` | Builds the docs as CI does. |
 | `just changelog` | Adds a changelog fragment. |
 | `just proofs` | Checks the Lean proofs. |
+| `just proofs-kernels` | Replays the Lean proofs in independent kernels. |
 
 [`CONTRIBUTING.md`](https://github.com/johnny-godoy/optimal-discretizer/blob/main/CONTRIBUTING.md) has the rules for
 changes, commits and pull requests.

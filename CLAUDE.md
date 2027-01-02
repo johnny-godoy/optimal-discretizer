@@ -14,7 +14,7 @@ same recipes, so a local run fails exactly when CI fails.
 just                 # list the recipes
 just sync            # install the locked environment and the git hooks
 just check           # every prek hook: ruff, vulture, deptry, pyrefly, import-linter, semgrep, the layout and ignore checks
-just test            # unit tests in tests/unit; fails below 100% branch coverage
+just test            # the unit, contract and API tests; fails below 100% branch coverage
 just test-docs       # the code examples of README.md, docs/ and the docstrings, with Sybil
 just test-one tests/unit/optimal_discretizer/domain/test_summary.py::test_name   # one test, without the coverage gate
 just clones          # fail on a copy-paste clone that origin/main lacks; needs Node.js
@@ -22,6 +22,7 @@ just mutate          # cosmic-ray on the lines that changed since origin/main; C
 just docs            # build the docs as CI does: strict, and it fails on a docstring warning
 just changelog       # add a changelog fragment
 just proofs          # check the Lean proofs; needs elan, see .claude/rules/proofs.md
+just proofs-kernels  # after `just proofs`: replay the proofs in independent kernels; needs bubblewrap, see .claude/rules/lean.md
 just rust            # test the Rust crates and build their docs; `just verus` and `just translate` need the tools of rust/README.md
 uv run python -m scripts.check_abstractions --search error base     # find a shared contract before you add one
 ```
@@ -70,6 +71,14 @@ Rules in `.claude/rules/` load automatically. Follow them, and keep these points
 - Describe the code as it is now. Do not compare with an earlier version (`.claude/rules/writing-style.md`).
 - Write documentation in ASD-STE100 style, and write prompts to Anthropic's prompting guide (`writing-style.md`).
 - Ruff selects all rules with line length 120. Tests live in `tests/unit/optimal_discretizer/` and mirror `src/`.
+  `tests/contract/` and `tests/api/` guard the facts that two files share and the public API (`.claude/rules/testing.md`).
+- Hold the Rust and the Lean code to the bar of the Python code: each warning is an error, and the size limits, the
+  120 columns and the reasons for workarounds apply. Read `.claude/rules/rust.md`, `.claude/rules/lean.md` or
+  `.claude/rules/verification.md` before you change `rust/` or `proofs/`.
+- Keep each unit small (`.claude/rules/size.md`), and rename a name everywhere in one change, with no alias
+  (`.claude/rules/renames.md`).
+- Before you add an ignore, count the ones with the same cause, and fix a cause that repeats
+  (`.claude/rules/ignore-repeats.md`).
 - Back each exact mathematical claim ("optimal", "minimal", "exact") with a Lean proof and a Typst paper in `proofs/`,
   and keep both true when the code changes (`.claude/rules/proofs.md`).
 </conventions>
