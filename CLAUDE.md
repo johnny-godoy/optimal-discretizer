@@ -1,13 +1,13 @@
 # CLAUDE.md
 
 <project>
-optimal-discretizer: Exact 1-D k-means discretization for scikit-learn, with a Cython core.
+optimal-discretizer: Exact 1-D k-means discretization for scikit-learn, with a Rust core.
 The project comes from the Copier template modern-py. `copier update` brings the template changes, so change a
 template file (a check script, a hook, a rule) in the template, not here, or the next update conflicts.
 </project>
 
 <commands>
-Requirements: Python 3.14 or later for the tools (the package supports 3.11 to 3.15), `uv`, `just` and a C compiler. The `justfile` is the one entry point: CI calls the
+Requirements: Python 3.14 or later for the tools (the package supports 3.11 to 3.15), `uv`, `just` and a Rust toolchain (`rustup`). The `justfile` is the one entry point: CI calls the
 same recipes, so a local run fails exactly when CI fails.
 
 ```bash
@@ -34,16 +34,14 @@ uv run python -m scripts.check_abstractions --search error base     # find a sha
 import-linter, `scripts/check_layout.py` and the semgrep rules in `semgrep/` enforce the layout, and each fails
 `just check`.
 
-The Cython kernel `domain/optimal_partition.pyx` is the one compiled module; meson-python builds it (`meson.build`).
-`uv sync` installs the package as an editable install that compiles the kernel again on import. That install loads the
-package through its own finder, which beartype and import-linter cannot see, so `conftest.py` and
-`scripts/lint_imports.py` load the Python modules from `src` (`scripts/editable_imports.py`). The kernel is outside the
-coverage and mutation tools; `tests/unit/optimal_discretizer/domain/test_clustering.py` checks it against a plain dynamic
-program, and `proofs/OptimalDiscretizerProofs/KMeans1D/` models it. Change the kernel, the model and the paper together.
+The kernel is Rust: `rust/kernels` holds the algorithm, `rust/guards` the check of its inputs, and `rust/binding` the
+Python module `domain/optimal_partition`, which maturin builds. `uv sync` installs the package as an editable install and
+compiles the kernel into `src/`. Run it again after a change of the Rust code. The kernel is outside the coverage and
+mutation tools. `tests/unit/optimal_discretizer/domain/test_clustering.py` checks it against a plain dynamic program.
 
-`rust/` holds a Rust version of the kernel, which the package does not run (`docs/plans/rust-kernel.md`). Aeneas
-translates it to `proofs/OptimalDiscretizerProofs/Kernels/Rust.lean`, and the translation records line numbers, so run
-`just translate` after each edit of `rust/kernels`, also a comment. Read `rust/README.md` before you change it.
+Aeneas translates `rust/kernels` to `proofs/OptimalDiscretizerProofs/Kernels/Rust.lean`, and the Lean proofs are about
+that file. The translation records line numbers, so run `just translate` after each edit of `rust/kernels`, also a
+comment. Change the kernel, the proofs and the paper together. Read `rust/README.md` before you change the kernel.
 </layout>
 
 <conventions>

@@ -16,7 +16,6 @@ import numpy.typing as npt
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from optimal_discretizer.domain.optimal_partition import optimal_starts
 
 from optimal_discretizer.core.exceptions import (
     EmptyInputError,
@@ -26,6 +25,7 @@ from optimal_discretizer.core.exceptions import (
     ValueOverflowError,
 )
 from optimal_discretizer.domain.clustering import kmeans_1d
+from optimal_discretizer.domain.optimal_partition import optimal_starts
 
 # The wheel tests of cibuildwheel run without the conftest files, so the tests set their own timing: a slow or emulated
 # runner must not fail on time.
@@ -278,15 +278,48 @@ def test_a_cluster_count_outside_one_to_n_is_rejected(cluster_count: int) -> Non
 
 @pytest.mark.parametrize("interval_count", [0, 4])
 def test_the_kernel_rejects_an_interval_count_outside_one_to_n(interval_count: int) -> None:
+    choices = np.empty(3 * interval_count, dtype=np.uintp)
     with pytest.raises(ValueError, match="between 1 and the number of values"):
-        optimal_starts(np.array([1.0, 2.0, 3.0]), np.empty(interval_count, dtype=np.intp))
+        optimal_starts(np.array([1.0, 2.0, 3.0]), choices, np.empty(interval_count, dtype=np.uintp))
 
 
-def test_the_kernel_returns_the_cost_of_itsoptimal_partition() -> None:
-    starts = np.empty(2, dtype=np.intp)
-    total_cost = optimal_starts(np.array([1.0, 2.0, 10.0, 11.0]), starts)
+@pytest.mark.parametrize("choice_count", [0, 5, 7])
+def test_the_kernel_rejects_a_workspace_of_another_size(choice_count: int) -> None:
+    with pytest.raises(ValueError, match="one entry for each value and each interval"):
+        optimal_starts(
+            np.array([1.0, 2.0, 3.0]),
+            np.empty(choice_count, dtype=np.uintp),
+            np.empty(2, dtype=np.uintp),
+        )
+
+
+def test_the_kernel_rejects_an_array_that_is_not_contiguous() -> None:
+    with pytest.raises(TypeError, match="contiguous"):
+        optimal_starts(np.arange(6.0)[::2], np.empty(6, dtype=np.uintp), np.empty(2, dtype=np.uintp))
+
+
+def test_the_kernel_returns_the_cost_of_its_optimal_partition() -> None:
+    starts = np.empty(2, dtype=np.uintp)
+    total_cost = optimal_starts(np.array([1.0, 2.0, 10.0, 11.0]), np.empty(8, dtype=np.uintp), starts)
     assert starts.tolist() == [0, 2]
     assert total_cost == pytest.approx(1.0)
+
+
+def test_a_workspace_that_does_not_fit_raises_a_memory_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Rust aborts the process when a buffer does not fit, so NumPy must allocate the workspace of k * n entries.
+    allocated_sizes: list[int] = []
+    numpy_empty = np.empty
+
+    def limited_empty(size: int, dtype: npt.DTypeLike) -> npt.NDArray[np.generic]:
+        allocated_sizes.append(size)
+        if size == 6:
+            raise MemoryError
+        return numpy_empty(size, dtype=dtype)
+
+    monkeypatch.setattr(np, "empty", limited_empty)
+    with pytest.raises(MemoryError):
+        kmeans_1d([1.0, 2.0, 3.0], 2)
+    assert allocated_sizes == [6]
 
 
 def test_large_input_runs_in_linear_time_and_memory_per_cluster() -> None:

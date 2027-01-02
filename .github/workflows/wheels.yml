@@ -1,10 +1,10 @@
 name: Wheels
 
 # Build the wheels with cibuildwheel and the source distribution, and test each wheel.
-#   wheels: one job for each platform and architecture. cibuildwheel builds CPython 3.11 to 3.15, the free-threaded
-#           3.14t and 3.15t included, for manylinux and musllinux on Linux, and runs the unit tests of the package
-#           against each installed wheel ([tool.cibuildwheel] in pyproject.toml).
-#   sdist:  the source distribution, which meson-python writes from the files that git tracks.
+#   wheels: one job for each platform and architecture. cibuildwheel builds one abi3 wheel for CPython 3.11 and later,
+#           and one wheel for each free-threaded CPython, for manylinux and musllinux on Linux. It runs the unit tests
+#           of the package on each supported CPython ([tool.cibuildwheel] in pyproject.toml).
+#   sdist:  the source distribution, and a check that a wheel builds from it.
 #   all wheels: one check that the ruleset can require, because the matrix names change with the platforms.
 # The release workflow calls this workflow on its tag (workflow_call), so a release ships the files that this workflow
 # built and tested. Pull requests and main run it too, so a change that breaks a platform fails before a release.
@@ -62,8 +62,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.sha }}
-      - uses: ./.github/actions/setup # the build group of the environment builds the sdist
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv build --sdist
+      - name: Build a wheel from the sdist
+        run: uv build --wheel --out-dir "$RUNNER_TEMP/from-sdist" dist/*.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdist

@@ -13,6 +13,22 @@ updates:
     commit-message:
       prefix: build
       include: scope
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      rust-dependencies:
+        patterns: ["*"]
+    # vstd belongs to the Verus release that .github/workflows/rust.yml installs, so move the two together by hand.
+    ignore:
+      - dependency-name: vstd
+    cooldown:
+      default-days: 7
+    # conventional commits: "build(deps): bump ..."
+    commit-message:
+      prefix: build
+      include: scope
   # The workflows and the composite actions pin each action to a commit SHA, so Dependabot must update both places.
   - package-ecosystem: github-actions
     directories:

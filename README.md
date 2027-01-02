@@ -10,11 +10,11 @@ the clustering into `n_bins` clusters with the smallest sum of squared distances
 minimum, not the local minimum that Lloyd's algorithm finds. The bins are the intervals between the midpoints of
 consecutive centroids. `OptimalDiscretizer` is a scikit-learn transformer, so it works in a `Pipeline`.
 
-The kernel is Cython. It follows the dynamic program of
+The kernel is Rust. It follows the dynamic program of
 [Grønlund et al. (2017)](https://arxiv.org/abs/1701.07204) and finds the minimum of each layer with the SMAWK
 algorithm. It clusters one million values into ten clusters in about a second on a laptop.
 
-A Lean 4 proof checks that the kernel returns a global minimum of the k-means objective, in exact arithmetic. The
+A Lean 4 proof of the Rust code checks that it returns a global minimum of the k-means objective, in exact arithmetic. The
 [proof page](https://johnny-godoy.github.io/optimal-discretizer/kmeans-1d-proof/) states what the proof covers and
 what it does not cover, such as floating point.
 <!-- --8<-- [end:intro] -->
@@ -27,7 +27,8 @@ pip install optimal-discretizer
 ```
 
 The wheels support CPython 3.11 to 3.15 on Linux (x86_64 and aarch64, glibc and musl), macOS (arm64 and x86_64) and
-Windows (AMD64). On other platforms, pip builds the package from the source distribution, which needs a C compiler.
+Windows (AMD64). On other platforms, pip builds the package from the source distribution, which needs a
+[Rust toolchain](https://rustup.rs/).
 <!-- --8<-- [end:install] -->
 
 ## Quick start
@@ -130,9 +131,9 @@ Each command takes `--help`. The runs go to JSONL files in `.benchmarks/`.
 ## Development
 
 <!-- --8<-- [start:development] -->
-Install [uv](https://docs.astral.sh/uv/), [just](https://just.systems/) and a C compiler. Then run `just sync` to
-install the environment and the git hooks. The environment holds an editable install: when you import the package,
-meson-python compiles the Cython kernel again if its source changed. `just` lists every recipe.
+Install [uv](https://docs.astral.sh/uv/), [just](https://just.systems/) and [rustup](https://rustup.rs/). Then run
+`just sync` to install the environment and the git hooks. The environment holds an editable install. After you change
+the Rust code, run `just sync` again to compile it. `just` lists every recipe.
 
 | Recipe | What it does |
 | --- | --- |

@@ -3,8 +3,9 @@
 ``kmeans_1d`` sorts the values, lets the compiled kernel ``optimal_partition.optimal_starts`` find the contiguous
 partition with the smallest sum of squared deviations, and maps the partition back to the order of the input. The
 kernel follows the dynamic program of Grønlund et al. (2017), "Fast Exact k-Means, k-Medians and Bregman Divergence
-Clustering in 1D" (arXiv:1701.07204), with SMAWK for each layer. ``proofs/papers/kmeans-1d/paper.typ`` proves, in
-exact arithmetic, that the result is a global minimum of the k-means objective. The proof does not cover floating point.
+Clustering in 1D" (arXiv:1701.07204), with SMAWK for each layer. ``proofs/papers/kmeans-1d/paper.typ`` proves, for the
+Rust code of the kernel and in exact arithmetic, that the result is a global minimum of the k-means objective. The proof
+does not cover floating point.
 """
 
 import math
@@ -156,8 +157,12 @@ def kmeans_1d(values: npt.ArrayLike, n_clusters: int) -> Clustering1D:
         raise ParameterRangeError(name="n_clusters", value=n_clusters, allowed=f"between 1 and {sample_count}")
     order = np.argsort(array, kind="stable")
     sorted_values = array[order]
-    starts = np.empty(n_clusters, dtype=np.intp)
-    optimal_starts(_with_unit_magnitude(sorted_values), starts)
+    # NumPy allocates the workspace of the kernel, so that a workspace that does not fit raises MemoryError.
+    choices = np.empty(n_clusters * sample_count, dtype=np.uintp)
+    interval_starts = np.empty(n_clusters, dtype=np.uintp)
+    optimal_starts(_with_unit_magnitude(sorted_values), choices, interval_starts)
+    # A signed index type, because NumPy turns a mix of uintp and int into float64.
+    starts = interval_starts.astype(np.intp)
     counts = np.diff(starts, append=sample_count)
     # The mean of a run of sorted values lies between its first and its last value. Rounding can push it out of that
     # range by an ulp, and then two clusters of equal values have centroids out of order. Clipping removes only the

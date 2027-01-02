@@ -2,7 +2,7 @@
 name: Proofs
 
 # The Lean proofs do not import the Python code, so only a change to the proofs, their pins or the Rust kernel can break
-# them. The unit tests, not this workflow, guard the link between the Cython code and the model of a proof.
+# them. The unit tests, not this workflow, guard the link between the Python code and a proof.
 #   lake build:        check every proof and its axioms.
 #   rust translation:  translate rust/kernels to Lean again, and fail if the result differs from the committed file.
 on:

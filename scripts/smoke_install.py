@@ -10,7 +10,7 @@ environment and not from a checkout, that the kernel is a compiled extension mod
 optimum of a small problem that a search over every partition also solves, and that the example of the README runs.
 
 Run it from the repo root:
-``uv run python -m scripts.smoke_install dist/optimal_discretizer-1.2.3-cp313-cp313-manylinux_x86_64.whl 1.2.3``.
+``uv run python -m scripts.smoke_install dist/optimal_discretizer-1.2.3-cp311-abi3-manylinux_x86_64.whl 1.2.3``.
 """
 
 import os
