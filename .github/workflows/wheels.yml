@@ -3,7 +3,9 @@ name: Wheels
 # Build the wheels with cibuildwheel and the source distribution, and test each wheel.
 #   wheels: one job for each platform and architecture. cibuildwheel builds one abi3 wheel for CPython 3.11 and later,
 #           and one wheel for each free-threaded CPython, for manylinux and musllinux on Linux. It runs the unit tests
-#           of the package on each supported CPython ([tool.cibuildwheel] in pyproject.toml).
+#           of the package on each supported CPython ([tool.cibuildwheel] in pyproject.toml). No job waits for an arm64
+#           macOS runner, because GitHub often has none to give, and a release then fails for every platform. An Intel
+#           runner cross-builds those wheels and cannot run them, so macos-arm64-daily.yml tests them.
 #   sdist:  the source distribution, and a check that a wheel builds from it.
 #   all wheels: one check that the ruleset can require, because the matrix names change with the platforms.
 # The release workflow calls this workflow on its tag (workflow_call), so a release ships the files that this workflow
@@ -30,15 +32,19 @@ concurrency:
 
 jobs:
   wheels:
-    name: wheels (${{ matrix.os }})
+    name: wheels (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
     # musllinux has no scikit-learn wheel, so its tests build scikit-learn from source once for each Python version.
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        # Each runner builds for its own architecture, so no job emulates another one.
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel, windows-2025]
+        include:
+          - { platform: linux-x86_64, os: ubuntu-24.04 }
+          - { platform: linux-aarch64, os: ubuntu-24.04-arm }
+          - { platform: macos-x86_64, os: macos-15-intel, arch: native }
+          - { platform: macos-arm64, os: macos-15-intel, arch: arm64, skip_test: "*-macosx_arm64" }
+          - { platform: windows-amd64, os: windows-2025 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,9 +54,25 @@ jobs:
         uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
         with:
           output-dir: wheelhouse
+        env:
+          CIBW_ARCHS_MACOS: ${{ matrix.arch }}
+          CIBW_TEST_SKIP: ${{ matrix.skip_test }}
+          # The cross build needs the Rust standard library for arm64. rustup adds it to the active toolchain.
+          CIBW_BEFORE_ALL_MACOS: rustup target add aarch64-apple-darwin
+      # A cross build that ignores the target puts an Intel module in an arm64 wheel, and no test of this job sees it.
+      - name: Check that the modules of the arm64 wheels are arm64 code
+        if: matrix.arch == 'arm64'
+        run: |
+          for wheel in wheelhouse/*.whl; do
+            modules="$RUNNER_TEMP/$(basename "$wheel" .whl)"
+            unzip -q "$wheel" '*.so' -d "$modules"
+            architectures="$(find "$modules" -name '*.so' -exec lipo -archs {} + | tr -d ' ')"
+            echo "$wheel: $architectures"
+            test "$architectures" = arm64
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-${{ matrix.os }}
+          name: wheels-${{ matrix.platform }}
           path: wheelhouse/*.whl
           if-no-files-found: error
 
