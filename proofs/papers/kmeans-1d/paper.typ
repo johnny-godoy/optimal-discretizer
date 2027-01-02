@@ -297,6 +297,13 @@ it with a plain $O(k n^2)$ dynamic program and with a search over every clusteri
 holds only `propext`, `Classical.choice` and `Quot.sound`, and the build reports success. The workflow
 `.github/workflows/proofs.yml` runs the same build, and it fails on any other axiom and on `sorry`.
 
+`just proofs-kernels` does not trust that build. It exports the proofs, and it replays them in each kernel that Lean
+ships. It fails unless these kernels reject the false theorem of `proofs/checks/KernelBypass.lean`. It also compares the
+statements of the main theorems with `proofs/statements.lock`.
+
+The hypotheses of Theorem 9 and Theorem 10 can hold together. `Kernels/Witnesses.lean` applies each of them to three
+values and two intervals.
+
 #bibliography("references.yml", title: "References")
 
 #pagebreak()
@@ -305,7 +312,7 @@ holds only `propext`, `Classical.choice` and `Quot.sound`, and the build reports
 
 == Versions and commit
 
-The proof is checked at commit `55e59f1` of `johnny-godoy/optimal-discretizer`, with Lean `v4.35.0`
+The proof is checked at commit `b9d7425` of `johnny-godoy/optimal-discretizer`, with Lean `v4.35.0`
 (`proofs/lean-toolchain`) and Mathlib `v4.35.0` (`proofs/lakefile.toml`, `proofs/lake-manifest.json`).
 
 == Commands from a clean clone
@@ -317,13 +324,13 @@ lake exe cache get   # download the Mathlib cache; do not build Mathlib from sou
 lake build
 ```
 
-The expected output has ten lines of the first form below, one for each main theorem, then six lines for the
+The expected output has ten lines of the first form below, one for each main theorem, then eight lines for the
 theorems about the Rust kernel, and this last line:
 
 ```text
 info: OptimalDiscretizerProofs/KMeans1D/Axioms.lean:11:0: '...' depends on axioms:
   [propext, Classical.choice, Quot.sound]
-Build completed successfully (9335 jobs).
+Build completed successfully (9336 jobs).
 ```
 
 == Statements and theorems
@@ -345,4 +352,5 @@ Build completed successfully (9335 jobs).
   [Theorem 8 (common factor)], [`Optimality.codeStarts_mul_le_clusterCost`],
   [Theorem 9 (the Rust code is optimal)], [`Kernels.Optimality.optimal_starts_optimal`],
   [Theorem 10 (the Rust code does not fail)], [`Kernels.Optimality.optimal_starts_float_total`],
+  [Witnesses of Theorems 9 and 10], [`Kernels.Witnesses.optimal_witness`, `Kernels.Witnesses.float_witness`],
 )
