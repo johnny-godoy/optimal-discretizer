@@ -245,7 +245,7 @@ ignore_decorators = ["@pytest.fixture", "@app.default"]
 ignore_names = ["pytestmark", "pytest_*", "handle_*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/unit"]
+testpaths = ["tests/unit", "tests/contract", "tests/api"]
 addopts = "--cov=optimal_discretizer --cov-report=term-missing"
 # reason: beartype skips a function it cannot decorate and only warns, so the warning must fail the tests.
 filterwarnings = ["error::beartype.roar.BeartypeClawDecorWarning"]
