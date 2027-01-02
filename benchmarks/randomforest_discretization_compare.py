@@ -14,13 +14,13 @@ import operator
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any, Literal, TypeAlias
+from typing import Any, Literal
 
 import attrs
 import cyclopts
 import orjson
 
-SpeedMetric: TypeAlias = Literal["total_time", "rf_fit_time", "disc_fit_time", "disc_transform_time", "rf_predict_time"]
+type SpeedMetric = Literal["total_time", "rf_fit_time", "disc_fit_time", "disc_transform_time", "rf_predict_time"]
 DEFAULT_INPUT = Path(".benchmarks/randomforest_discretization_runs.jsonl")
 DEFAULT_PLOT_DIR = Path(".benchmarks/reports")
 DEFAULT_SPEED_METRIC: SpeedMetric = "total_time"

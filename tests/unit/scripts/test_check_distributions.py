@@ -84,7 +84,7 @@ def test_a_source_distribution_without_the_kernel_source_fails() -> None:
 
 
 def test_main_reads_the_files_of_a_directory(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    write_wheel(tmp_path / "optimal_discretizer-1.0.0-cp311-abi3-linux_x86_64.whl", GOOD_WHEEL)
+    write_wheel(tmp_path / "optimal_discretizer-1.0.0-cp312-abi3-linux_x86_64.whl", GOOD_WHEEL)
     write_sdist(tmp_path / "optimal_discretizer-1.0.0.tar.gz", [*GOOD_SDIST, "src/x.so"])
     assert check_distributions.app([str(tmp_path)]) == 1
     assert capsys.readouterr().out == (

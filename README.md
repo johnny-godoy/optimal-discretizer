@@ -26,7 +26,7 @@ what it does not cover, such as floating point.
 pip install optimal-discretizer
 ```
 
-The wheels support CPython 3.11 to 3.15 on Linux (x86_64 and aarch64, glibc and musl), macOS (arm64 and x86_64) and
+The wheels support CPython 3.12 to 3.15 on Linux (x86_64 and aarch64, glibc and musl), macOS (arm64 and x86_64) and
 Windows (AMD64). On other platforms, pip builds the package from the source distribution, which needs a
 [Rust toolchain](https://rustup.rs/).
 <!-- --8<-- [end:install] -->

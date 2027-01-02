@@ -153,7 +153,7 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          wheel="$(ls dist/optimal_discretizer-"$VERSION"-cp311-abi3-manylinux*x86_64*.whl)"
+          wheel="$(ls dist/optimal_discretizer-"$VERSION"-cp312-abi3-manylinux*x86_64*.whl)"
           uv run --frozen python -m scripts.smoke_install "$wheel" "$VERSION" --python 3.13
           uv run --frozen python -m scripts.smoke_install dist/optimal_discretizer-"$VERSION".tar.gz "$VERSION" --python 3.13
       - name: Write the checksums and the SBOM

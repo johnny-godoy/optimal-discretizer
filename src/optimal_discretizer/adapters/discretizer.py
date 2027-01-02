@@ -6,7 +6,7 @@ centroid. It works in a ``Pipeline`` and with ``clone``.
 """
 
 import warnings
-from typing import Self, TypeAlias, no_type_check
+from typing import Self, no_type_check
 
 import numpy as np
 import numpy.typing as npt
@@ -21,7 +21,7 @@ from optimal_discretizer.domain.scorers import CandidateFit, NBinsSelector, reso
 
 # scikit-learn passes sparse input on to validate_data, which rejects it with the error that the API of scikit-learn
 # requires. A hint without the sparse types would make beartype reject it first, with another error.
-TrainingData: TypeAlias = npt.ArrayLike | sparse.sparray | sparse.spmatrix
+type TrainingData = npt.ArrayLike | sparse.sparray | sparse.spmatrix
 
 
 class OptimalDiscretizer(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
