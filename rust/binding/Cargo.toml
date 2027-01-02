@@ -1,0 +1,23 @@
+[package]
+name = "optimal-discretizer-binding"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "The Python module optimal_discretizer.domain.optimal_partition, which calls the kernel of optimal-discretizer"
+
+[lib]
+name = "optimal_partition"
+crate-type = ["cdylib"]
+# The unit tests of Python call the module. A test binary of Rust cannot link to the symbols of the interpreter.
+test = false
+
+[dependencies]
+numpy = "0.30"
+optimal-discretizer-guards = { path = "../guards" }
+optimal-discretizer-kernels = { path = "../kernels" }
+# abi3-py311: the module uses the limited API of CPython 3.11, so one wheel serves every later CPython. A free-threaded
+# CPython has no limited API, and pyo3 then builds for its version.
+pyo3 = { version = "0.30", features = ["abi3-py311", "extension-module"] }
+
+[lints]
+workspace = true
