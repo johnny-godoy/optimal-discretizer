@@ -53,6 +53,7 @@ hooks = [
 repo = "https://github.com/rhysd/actionlint"
 rev = "v1.7.12"
 hooks = [
+  # reason: actionlint runs shellcheck only where it is installed, so its findings would differ between machines.
   { id = "actionlint", args = ["-shellcheck="], files = "^\\.github/workflows/.*\\.ya?ml$", priority = 40 },
 ]
 
@@ -180,6 +181,34 @@ hooks = [
     language = "system",
     entry = "uv run python -m scripts.check_line_length",
     files = "\\.(rs|lean)$",
+    pass_filenames = false,
+    priority = 50,
+  },
+  {
+    id = "check-ignore-repeats",
+    name = "no ignore rule repeats beyond the limit",
+    language = "system",
+    entry = "uv run python -m scripts.check_ignore_repeats",
+    files = "\\.(py|toml)$",
+    pass_filenames = false,
+    priority = 50,
+  },
+  {
+    id = "check-native-ignores",
+    name = "Rust and Lean workarounds carry a written reason",
+    language = "system",
+    entry = "uv run python -m scripts.check_native_ignores",
+    files = "\\.(rs|lean)$|(^|/)(Cargo|clippy|rustfmt|lakefile)\\.toml$",
+    pass_filenames = false,
+    priority = 50,
+  },
+  {
+    id = "check-tool-ignores",
+    name = "workarounds of the other tools carry a written reason",
+    language = "system",
+    entry = "uv run python -m scripts.check_tool_ignores",
+    # every file can hold a marker, and the scan is fast, so the hook has no filter
+    always_run = true,
     pass_filenames = false,
     priority = 50,
   },
