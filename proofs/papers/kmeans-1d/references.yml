@@ -25,3 +25,9 @@ mathlib:
   author: "The mathlib Community"
   date: 2020
   url: https://github.com/leanprover-community/mathlib4
+aeneas:
+  type: article
+  title: "Aeneas: Rust Verification by Functional Translation"
+  author: ["Ho, Son", "Protzenko, Jonathan"]
+  date: 2022
+  url: https://arxiv.org/abs/2206.07185
