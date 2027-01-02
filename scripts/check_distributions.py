@@ -1,13 +1,12 @@
 """Fail when a built distribution or the git index holds a file that must not ship.
 
-Cython writes ``optimal_partition.c`` from ``optimal_partition.pyx`` at build time. The C file holds the paths of the
-machine that built it and changes with each Cython version, so it belongs in no distribution and not in git. The checks:
+maturin compiles the Rust crates into the module ``optimal_partition``, and ``uv sync`` writes the compiled file into
+``src/``. A compiled file fits one platform only, so it belongs in no source distribution and not in git. The checks:
 
-1. ``--git``: git tracks no ``.c`` file.
+1. ``--git``: git tracks no compiled file.
 2. Each wheel holds the compiled kernel (``optimal_partition`` with the suffix of an extension module), the Python
-   modules and ``py.typed``, and no ``.c``, ``.pyx`` or ``meson.build`` file.
-3. Each source distribution holds ``optimal_partition.pyx`` and ``meson.build``, and no ``.c`` file and no compiled
-   file.
+   modules and ``py.typed``, and no Rust source.
+3. Each source distribution holds the Rust crates and ``Cargo.lock``, and no compiled file.
 
 The release workflow runs it on ``dist/`` before any upload, and the ``check-distributions`` hook runs ``--git``.
 Run it from the repo root: ``uv run python -m scripts.check_distributions dist`` or ``... --git``.
@@ -23,11 +22,17 @@ import cyclopts
 
 from scripts.fixed_command import run_fixed
 
-GENERATED_SUFFIXES = frozenset({".c"})
 COMPILED_SUFFIXES = frozenset({".so", ".pyd", ".dylib", ".o", ".obj"})
 KERNEL = "optimal_discretizer/domain/optimal_partition"
 WHEEL_REQUIRED = ("optimal_discretizer/__init__.py", "optimal_discretizer/py.typed")
-SDIST_REQUIRED = ("src/optimal_discretizer/domain/optimal_partition.pyx", "meson.build", "pyproject.toml")
+SDIST_REQUIRED = (
+    "pyproject.toml",
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust/binding/src/lib.rs",
+    "rust/guards/src/lib.rs",
+    "rust/kernels/src/lib.rs",
+)
 
 
 def wheel_problems(names: Sequence[str]) -> list[str]:
@@ -57,11 +62,11 @@ def _is_source(name: str) -> bool:
     Returns
     -------
     bool
-        ``True`` for a C file, the Cython file and the meson file.
+        ``True`` for a Rust file and the files of Cargo.
 
     """
     path = PurePosixPath(name)
-    return path.suffix in GENERATED_SUFFIXES or path.suffix == ".pyx" or path.name == "meson.build"
+    return path.suffix == ".rs" or path.name in {"Cargo.toml", "Cargo.lock"}
 
 
 def sdist_problems(names: Sequence[str]) -> list[str]:
@@ -79,9 +84,9 @@ def sdist_problems(names: Sequence[str]) -> list[str]:
 
     """
     problems = [
-        f"{name}: a source distribution ships no generated or compiled file"
+        f"{name}: a source distribution ships no compiled file"
         for name in names
-        if PurePosixPath(name).suffix in GENERATED_SUFFIXES | COMPILED_SUFFIXES
+        if PurePosixPath(name).suffix in COMPILED_SUFFIXES
     ]
     problems.extend(f"{required} is missing" for required in SDIST_REQUIRED if required not in names)
     return problems
@@ -112,7 +117,7 @@ def distribution_problems(path: Path) -> list[str]:
 
 
 def git_problems(root: Path) -> list[str]:
-    """List the C files that git tracks.
+    """List the compiled files that git tracks.
 
     Parameters
     ----------
@@ -122,11 +127,11 @@ def git_problems(root: Path) -> list[str]:
     Returns
     -------
     list[str]
-        One message for each tracked C file.
+        One message for each tracked compiled file.
 
     """
-    result = run_fixed(["git", "ls-files", "*.c"], cwd=root)
-    return [f"{name}: git tracks a generated C file" for name in result.stdout.split()]
+    result = run_fixed(["git", "ls-files", *(f"*{suffix}" for suffix in sorted(COMPILED_SUFFIXES))], cwd=root)
+    return [f"{name}: git tracks a compiled file" for name in result.stdout.split()]
 
 
 app: cyclopts.App = cyclopts.App(

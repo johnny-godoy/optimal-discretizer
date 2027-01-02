@@ -1,4 +1,4 @@
-"""Exact 1-D k-means discretization for scikit-learn, with a Cython core."""
+"""Exact 1-D k-means discretization for scikit-learn, with a Rust core."""
 
 from importlib.metadata import version
 

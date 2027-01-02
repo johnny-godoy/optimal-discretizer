@@ -10,7 +10,7 @@ included) is `[first, last + 1)`.
 * `cost x a e` is the sum of squared deviations from the mean of the interval.
 * `cost_le_sum_sq_sub` says that the mean is the best center: any other center gives at least this cost.
 * `codeCost_eq_cost` says that the code's formula, from prefix sums of values that are shifted by a center, gives the
-  same number, so `interval_cost` of `optimal_partition.pyx` computes `cost` in exact arithmetic.
+  same number, so `interval_cost` of `rust/kernels` computes `cost` in exact arithmetic.
 * `cost_quadrangle` is the quadrangle inequality of the cost of sorted values, from which the total monotonicity of
   the matrix of each layer follows.
 -/

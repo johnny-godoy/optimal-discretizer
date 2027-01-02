@@ -140,7 +140,7 @@ jobs:
             esac
           done
       - name: Check the files that ship
-        # No generated C file, no compiled file in the sdist, and the compiled kernel in each wheel.
+        # No compiled file in the sdist, and the compiled kernel and no Rust source in each wheel.
         run: uv run --frozen python -m scripts.check_distributions dist
       - name: Check the metadata of the files
         # --strict fails on a warning, for example a long description that PyPI cannot render.
@@ -149,11 +149,11 @@ jobs:
         run: uv run --frozen --only-group dist pydistcheck --inspect dist/*
       - name: Install a wheel and the sdist in clean environments and run the smoke test
         # Both runs install the newest release of each dependency that the requirements allow, as a user gets them.
-        # The sdist builds the kernel from source with the compiler of the runner.
+        # The sdist builds the kernel from source with the Rust toolchain of the runner.
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          wheel="$(ls dist/optimal_discretizer-"$VERSION"-cp313-cp313-manylinux*x86_64*.whl)"
+          wheel="$(ls dist/optimal_discretizer-"$VERSION"-cp311-abi3-manylinux*x86_64*.whl)"
           uv run --frozen python -m scripts.smoke_install "$wheel" "$VERSION" --python 3.13
           uv run --frozen python -m scripts.smoke_install dist/optimal_discretizer-"$VERSION".tar.gz "$VERSION" --python 3.13
       - name: Write the checksums and the SBOM

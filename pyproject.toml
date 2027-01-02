@@ -1,11 +1,11 @@
 [project]
 name = "optimal-discretizer"
 version = "0.1.0"
-description = "Exact 1-D k-means discretization for scikit-learn, with a Cython core."
+description = "Exact 1-D k-means discretization for scikit-learn, with a Rust core."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["k-means", "discretization", "binning", "scikit-learn", "smawk", "dynamic-programming", "cython"]
+keywords = ["k-means", "discretization", "binning", "scikit-learn", "smawk", "dynamic-programming", "rust"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -13,7 +13,6 @@ classifiers = [
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
-    "Programming Language :: Cython",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
@@ -22,6 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
     "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Typing :: Typed",
@@ -51,24 +51,31 @@ Changelog = "https://github.com/johnny-godoy/optimal-discretizer/blob/main/CHANG
 [tool.uv]
 # A relative span keeps the cutoff 7 days behind today, so uv never picks a release that is less than 7 days old.
 exclude-newer = "7 days"
-# The editable install rebuilds the kernel on import with the build group of this environment. An isolated build
-# environment is gone after the install, so the rebuild would fail.
-no-build-isolation-package = ["optimal-discretizer"]
-
-# The editable build directory goes into .venv, where the template checks do not look for source files.
-[tool.uv.config-settings-package]
-optimal-discretizer = { "build-dir" = ".venv/meson-build" }
+# uv builds the package again when one of these files changes, so that the compiled kernel follows its source.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+    { file = "rust/**/*.rs" },
+    { file = "rust/**/Cargo.toml" },
+]
 
 # reason: the tools of the dev group (pyrefly, semgrep, cosmic-ray, the template scripts) run on the Python version of
 # .python-version only, while the package and its test group support every version of requires-python.
 [tool.uv.dependency-groups]
 dev = { requires-python = ">=3.14" }
 
-# meson-python builds the Cython kernel. A missing compiler or Cython stops the build with an error, and the sdist holds
-# only the files that git tracks, so the C file that Cython writes never reaches a distribution.
+# maturin builds the module optimal_discretizer.domain.optimal_partition from the Rust crate rust/binding, which calls
+# the kernel of rust/kernels. A missing Rust toolchain stops the build with an error.
 [build-system]
-requires = ["meson-python>=0.18.0", "meson>=1.6.0", "cython>=3.1.0"]
-build-backend = "mesonpy"
+requires = ["maturin>=1.16.0,<2"]
+build-backend = "maturin"
+
+[tool.maturin]
+manifest-path = "rust/binding/Cargo.toml"
+module-name = "optimal_discretizer.domain.optimal_partition"
+python-source = "src"
+exclude = ["**/__pycache__/**"]
 
 [tool.ruff]
 # reason: semgrep/rules.py holds bad code on purpose, as test data for the semgrep rules, and a fix by ruff would break
@@ -179,20 +186,12 @@ dev = [
     "types-pyyaml>=6.0.12.20260906",
     "typst>=0.15.0",
     "vulture>=2.16",
-    { include-group = "build" },
     { include-group = "test" },
     { include-group = "commits" },
     { include-group = "release" },
     { include-group = "dist" },
 ]
-# meson-python rebuilds the Cython kernel of the editable install on import, so its build tools live in the environment
-build = [
-    "cython>=3.1.0",
-    "meson>=1.6.0",
-    "meson-python>=0.18.0",
-    "ninja>=1.11.1",
-]
-# the test matrix installs only this group (and build) on each supported Python version
+# the test matrix installs only this group on each supported Python version
 test = [
     # tests/unit/conftest.py reads the coverage map of the mutation runs with orjson
     "orjson>=3.13.0",
@@ -339,8 +338,10 @@ entry_title_template = "[{{ version }}] - {{ date.strftime('%Y-%m-%d') }}"
 name = "cz_conventional_commits"
 
 # cibuildwheel builds the wheels for every supported CPython, the free-threaded builds included, and tests each wheel.
-# The tests import the installed wheel, not src: --noconftest leaves out the conftest files, which serve the editable
-# install of the dev environment and the mutation tests. Each runner builds for its own architecture.
+# The module uses the limited API of CPython 3.11, so cibuildwheel builds one wheel for cp311 and tests it on each later
+# CPython. A free-threaded CPython has no limited API and gets its own wheel. The tests import the installed wheel, not
+# src: --noconftest leaves out the conftest files, which serve the mutation tests. Each runner builds for its own
+# architecture.
 [tool.cibuildwheel]
 build = ["cp311-*", "cp312-*", "cp313-*", "cp314-*", "cp314t-*", "cp315-*", "cp315t-*"]
 build-frontend = "build[uv]"
@@ -349,6 +350,28 @@ test-command = "pytest {project}/tests/unit/optimal_discretizer --noconftest -p 
 
 [tool.cibuildwheel.linux]
 archs = ["native"]
+# The build runs in a manylinux or musllinux container, which has no Rust. The macOS and Windows runners have it.
+# rustup-init comes from the archive of one release, with a pinned hash for each platform. To change the release, take the
+# hashes from https://static.rust-lang.org/rustup/archive/<version>/<target>/rustup-init.sha256.
+before-all = '''
+set -eu
+if ldd --version 2>&1 | grep -qi musl; then libc=musl; else libc=gnu; fi
+target="$(uname -m)-unknown-linux-$libc"
+case "$target" in
+  x86_64-unknown-linux-gnu) sha256=20a06e644b0d9bd2fbdbfd52d42540bdde820ea7df86e92e533c073da0cdd43c ;;
+  aarch64-unknown-linux-gnu) sha256=e3853c5a252fca15252d07cb23a1bdd9377a8c6f3efa01531109281ae47f841c ;;
+  x86_64-unknown-linux-musl) sha256=e6599a1c7be58a2d8eaca66a80e0dc006d87bbcf780a58b7343d6e14c1605cb2 ;;
+  aarch64-unknown-linux-musl) sha256=a97c8f56d7462908695348dd8c71ea6740c138ce303715793a690503a94fc9a9 ;;
+  *) echo "no pinned rustup-init for $target" >&2; exit 1 ;;
+esac
+curl --proto '=https' --tlsv1.2 -sSfLO "https://static.rust-lang.org/rustup/archive/1.28.2/$target/rustup-init"
+echo "$sha256  rustup-init" | sha256sum -c
+chmod +x rustup-init
+./rustup-init -y --profile minimal
+rm rustup-init
+'''
+# The Rust target of musl links its C library statically by default, and a Python module cannot do that.
+environment = { PATH = "$HOME/.cargo/bin:$PATH", RUSTFLAGS = "-C target-feature=-crt-static" }
 
 [tool.cibuildwheel.macos]
 archs = ["native"]

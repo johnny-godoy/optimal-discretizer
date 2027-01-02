@@ -1,6 +1,6 @@
 [project]
 site_name = "optimal-discretizer"
-site_description = "Exact 1-D k-means discretization for scikit-learn, with a Cython core."
+site_description = "Exact 1-D k-means discretization for scikit-learn, with a Rust core."
 site_url = "https://johnny-godoy.github.io/optimal-discretizer/"
 repo_url = "https://github.com/johnny-godoy/optimal-discretizer"
 repo_name = "johnny-godoy/optimal-discretizer"

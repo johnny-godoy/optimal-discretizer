@@ -58,6 +58,7 @@ jobs:
           filters: |
             deps:
               - "uv.lock"
+              - "Cargo.lock"
               - "pyproject.toml"
               - "**/Dockerfile*"
               - ".github/**"
@@ -72,6 +73,10 @@ jobs:
               - "pyproject.toml"
               - "uv.lock"
               - "cosmic-ray.toml"
+              - "rust/**"
+              - "Cargo.toml"
+              - "Cargo.lock"
+              - "rust-toolchain.toml"
               - ".github/workflows/ci.yml"
               - ".github/actions/**"
             src:
@@ -228,7 +233,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every CPython of requires-python. The tools of the dev group need 3.14, so these runs install only the
-        # package, the test group and the build group of the editable install.
+        # package and the test group.
         python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -239,7 +244,7 @@ jobs:
       - name: Install the package and the test group
         env:
           PYTHON: ${{ matrix.python }}
-        run: uv sync --frozen --python "$PYTHON" --no-default-groups --group test --group build
+        run: uv sync --frozen --python "$PYTHON" --no-default-groups --group test
       - name: Run the tests of the package
         run: |
           mkdir -p "$CI_LOGS"

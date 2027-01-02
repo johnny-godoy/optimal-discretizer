@@ -5,16 +5,16 @@ import OptimalDiscretizerProofs.KMeans1D.Smawk
 /-!
 # The model of `optimal_starts`
 
-`optimal_starts` in `src/optimal_discretizer/domain/optimal_partition.pyx` runs, for each layer `layer = m + 1` from
-1 to `k - 1`, SMAWK on the matrix `matrix_entry(row, column)`, with the rows and the columns
-`layer .. n - 1` (`indices m n`). The entry is `previous[column - 1] + interval_cost(column, row)` for
-`column <= row`, and plus infinity otherwise; `previous[e - 1]` holds `layer (cost x) m e`. Then it walks back from
-`n - 1` through the chosen columns.
+`optimal_starts` in `rust/kernels` runs, for each layer `layer = m + 1` from 1 to `k - 1`, SMAWK on the matrix
+`matrix_entry(row, column)`, with the rows and the columns `layer .. n - 1` (`indices m n`). The entry is
+`boundaries[column].cost + interval_cost(column, row)` for `column <= row`, and plus infinity otherwise;
+`boundaries[e].cost` holds `layer (cost x) m e`. Then it walks back from `n - 1` through the chosen columns.
+`Kernels/Optimality.lean` proves that the translated Rust code computes this model.
 
 * `layerMatrix_totallyMonotone`: for sorted values, the matrix of each layer is totally monotone, by the quadrangle
   inequality of `Cost.cost_quadrangle`.
 * `smawk_choice_spec`: the column that SMAWK returns for a row is a column of the dynamic program with the smallest
-  sum, and its entry is the next layer value, as the code stores it in `current`.
+  sum, and its entry is the next layer value, as the code stores it in `costs`.
 * `optimal_starts_isLeast`: the starts of the code give a partition of the `n` sorted values into `k` non-empty,
   contiguous intervals whose cost is the smallest over all such partitions.
 -/
@@ -108,7 +108,7 @@ theorem smawk_choice_spec (x : ℕ → ℝ) (hx : Monotone x) {n m i : ℕ} (hmi
 
 /-! ## The arrays of the code -/
 
-/-- `matrix_entry(row, column)` of the code, built from the array `previous` of the layer before. -/
+/-- `matrix_entry(row, column)` of the code, built from the costs of the layer before. -/
 noncomputable def entryOf (x : ℕ → ℝ) (previous : ℕ → WithTop ℝ) (row column : ℕ) : WithTop ℝ :=
   if column ≤ row then previous column + (cost x column (row + 1) : WithTop ℝ) else ⊤
 

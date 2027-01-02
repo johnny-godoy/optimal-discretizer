@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# SMAWK, as `smawk` in `optimal_partition.pyx` implements it
+# SMAWK, as `smawk` in `rust/kernels` implements it
 
 The matrix is a function `M : ℕ → ℕ → α` into a linear order: `M row column`. The rows and the columns that the
 search covers are lists of indices in increasing order. The code walks the rows as an arithmetic progression
