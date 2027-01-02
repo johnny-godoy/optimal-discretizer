@@ -1,0 +1,96 @@
+name: macOS arm64 wheels (daily)
+
+# wheels.yml cross-builds the wheels for macOS on arm64 and cannot run them. This workflow takes those wheels from the
+# last green Wheels run of main and runs the unit tests of the package on an arm64 runner. GitHub often has no such
+# runner: the job is then cancelled, and the next day tries again, so no merge and no release waits for it. A failed test
+# opens an issue.
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest:
+    name: find the wheels
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # list the Wheels runs
+    outputs:
+      run: ${{ steps.latest.outputs.run }}
+      commit: ${{ steps.latest.outputs.commit }}
+    steps:
+      - name: Find the last green Wheels run of main
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/wheels.yml/runs?branch=main&event=push&status=success&per_page=1" \
+            --jq '.workflow_runs[0] // error("no green Wheels run on main") | "run=\(.id)\ncommit=\(.head_sha)"' \
+            >> "$GITHUB_OUTPUT"
+
+  test:
+    name: macos arm64 (Python ${{ matrix.python }})
+    needs: latest
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      actions: read # download the wheels of another run
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The versions of `build` in [tool.cibuildwheel] of pyproject.toml. tests/unit/workflows/test_wheels.py compares.
+        python: ["3.12", "3.13", "3.14", "3.14t", "3.15", "3.15t"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.latest.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels-macos-arm64
+          path: wheelhouse
+          run-id: ${{ needs.latest.outputs.run }}
+          github-token: ${{ github.token }}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Install the wheel and run the unit tests of the package
+        env:
+          PYTHON: ${{ matrix.python }}
+        run: |
+          uv venv --python "$PYTHON" "$RUNNER_TEMP/wheel-test"
+          export VIRTUAL_ENV="$RUNNER_TEMP/wheel-test"
+          uv pip install --group wheel-test
+          uv pip install --no-index --no-deps --find-links wheelhouse optimal-discretizer
+          uv pip install optimal-discretizer # the dependencies
+          "$VIRTUAL_ENV/bin/pytest" tests/unit/optimal_discretizer --noconftest -p no:cacheprovider -o addopts= -q
+
+  report:
+    name: report
+    needs: [latest, test]
+    # `failure()` is false for a job that was cancelled because GitHub had no runner. A run on a branch tests a change,
+    # and opens no issue.
+    if: failure() && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write # open the issue
+    steps:
+      - name: Open an issue, or comment on the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.latest.outputs.commit }}
+        run: |
+          title="The macOS arm64 wheels fail their daily test"
+          body="The wheels of ${COMMIT:-main} for macOS on arm64 failed the daily test, or the test could not run.
+          Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          open="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" \
+            --json number --jq '.[0].number // empty')"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi

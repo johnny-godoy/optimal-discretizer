@@ -26,7 +26,7 @@ what it does not cover, such as floating point.
 pip install optimal-discretizer
 ```
 
-The wheels support CPython 3.11 to 3.15 on Linux (x86_64 and aarch64, glibc and musl), macOS (arm64 and x86_64) and
+The wheels support CPython 3.12 to 3.15 on Linux (x86_64 and aarch64, glibc and musl), macOS (arm64 and x86_64) and
 Windows (AMD64). On other platforms, pip builds the package from the source distribution, which needs a
 [Rust toolchain](https://rustup.rs/).
 <!-- --8<-- [end:install] -->
@@ -157,7 +157,12 @@ changes, commits and pull requests.
 After each green CI run on `main`, the release workflow gives the changelog fragments a version, tags it, builds the
 wheels with cibuildwheel and the source distribution, checks them, and creates the GitHub release with checksums and
 an SBOM. It uploads the files to PyPI with trusted publishing only if the repository variable `PUBLISH_TO_PYPI` is
-`true`. Do these steps once:
+`true`.
+
+An Intel runner cross-builds the wheels for macOS on arm64, because GitHub often has no arm64 macOS runner. The workflow
+`macos-arm64-daily.yml` runs the tests on those wheels each day, and it opens an issue if a test fails.
+
+Do these steps once:
 
 1. On PyPI, add a pending trusted publisher for `johnny-godoy/optimal-discretizer`, the workflow `release.yml` and the
    environment `pypi`.

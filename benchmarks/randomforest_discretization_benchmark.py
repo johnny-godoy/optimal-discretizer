@@ -24,7 +24,7 @@ import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Annotated, Any, Literal, TypeAlias
+from typing import Annotated, Any, Literal
 
 import attrs
 import cyclopts
@@ -62,7 +62,7 @@ DEFAULT_CV_FOLDS = 5
 DEFAULT_CV_REPEATS = 2
 DEFAULT_SEED = 42
 
-Variant: TypeAlias = Literal["none", "quantile", "kmeans", "optimal"]
+type Variant = Literal["none", "quantile", "kmeans", "optimal"]
 VARIANTS: list[Variant] = ["none", "quantile", "kmeans", "optimal"]
 # A binary classifier reports the area under the ROC curve from the probability of the second class.
 _BINARY_CLASS_COUNT = 2
