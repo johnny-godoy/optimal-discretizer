@@ -15,9 +15,9 @@ test = false
 numpy = "0.30"
 optimal-discretizer-guards = { path = "../guards" }
 optimal-discretizer-kernels = { path = "../kernels" }
-# abi3-py311: the module uses the limited API of CPython 3.11, so one wheel serves every later CPython. A free-threaded
+# abi3-py312: the module uses the limited API of CPython 3.12, so one wheel serves every later CPython. A free-threaded
 # CPython has no limited API, and pyo3 then builds for its version.
-pyo3 = { version = "0.30", features = ["abi3-py311", "extension-module"] }
+pyo3 = { version = "0.30", features = ["abi3-py312", "extension-module"] }
 
 [lints]
 workspace = true

@@ -7,7 +7,7 @@ template file (a check script, a hook, a rule) in the template, not here, or the
 </project>
 
 <commands>
-Requirements: Python 3.14 or later for the tools (the package supports 3.11 to 3.15), `uv`, `just` and a Rust toolchain (`rustup`). The `justfile` is the one entry point: CI calls the
+Requirements: Python 3.14 or later for the tools (the package supports 3.12 to 3.15), `uv`, `just` and a Rust toolchain (`rustup`). The `justfile` is the one entry point: CI calls the
 same recipes, so a local run fails exactly when CI fails.
 
 ```bash

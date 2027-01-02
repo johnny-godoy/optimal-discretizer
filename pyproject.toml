@@ -15,7 +15,6 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -30,7 +29,7 @@ authors = [
     { name = "Johnny Godoy", email = "johnny.godoy@ing.uchile.cl" }
 ]
 # The oldest CPython that NumPy and scikit-learn still release for. CI tests each version in the range.
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "attrs>=26.1.0",
     "beartype>=0.23.1",
@@ -93,10 +92,10 @@ fix = true
 preview = true
 line-length = 120
 src = ["src"]
-target-version = "py311"
+target-version = "py312"
 unsafe-fixes = true
 
-# The package and its tests support Python 3.11, so ruff checks them at py311.
+# The package and its tests support Python 3.12, so ruff checks them at py312.
 [tool.ruff.per-file-target-version]
 # reason: recurring pattern: the template writes every script with syntax of the version in .python-version, the only
 # version that runs them.
@@ -338,12 +337,12 @@ entry_title_template = "[{{ version }}] - {{ date.strftime('%Y-%m-%d') }}"
 name = "cz_conventional_commits"
 
 # cibuildwheel builds the wheels for every supported CPython, the free-threaded builds included, and tests each wheel.
-# The module uses the limited API of CPython 3.11, so cibuildwheel builds one wheel for cp311 and tests it on each later
+# The module uses the limited API of CPython 3.12, so cibuildwheel builds one wheel for cp312 and tests it on each later
 # CPython. A free-threaded CPython has no limited API and gets its own wheel. The tests import the installed wheel, not
 # src: --noconftest leaves out the conftest files, which serve the mutation tests. Each runner builds for its own
 # architecture.
 [tool.cibuildwheel]
-build = ["cp311-*", "cp312-*", "cp313-*", "cp314-*", "cp314t-*", "cp315-*", "cp315t-*"]
+build = ["cp312-*", "cp313-*", "cp314-*", "cp314t-*", "cp315-*", "cp315t-*"]
 build-frontend = "build[uv]"
 test-groups = ["wheel-test"]
 test-command = "pytest {project}/tests/unit/optimal_discretizer --noconftest -p no:cacheprovider -o addopts= -q"
@@ -375,10 +374,6 @@ environment = { PATH = "$HOME/.cargo/bin:$PATH", RUSTFLAGS = "-C target-feature=
 
 [tool.cibuildwheel.macos]
 archs = ["native"]
-# The lowest macOS of the Rust compiler on x86_64. The default of cibuildwheel for CPython 3.11 is 10.9. The wheel then
-# claims 10.9, its module needs 10.12, and delocate rejects it. cibuildwheel raises the value where a build needs a later
-# macOS, for example 11.0 on arm64.
-environment = { MACOSX_DEPLOYMENT_TARGET = "10.12" }
 
 [tool.cibuildwheel.windows]
 archs = ["AMD64"]

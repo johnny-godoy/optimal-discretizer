@@ -9,7 +9,7 @@ the number of bins it returns is optimal for any purpose.
 
 import warnings
 from collections.abc import Callable, Mapping, Sequence
-from typing import Literal, Protocol, TypeAlias, runtime_checkable
+from typing import Literal, Protocol, runtime_checkable
 
 import attrs
 import numpy as np
@@ -22,8 +22,8 @@ from optimal_discretizer.domain.clustering import Clustering1D
 _MIN_DISTINCT_VALUES_FOR_GAP = 2
 _SECOND_DIFFERENCE_NEIGHBOURS = 3
 
-KneeCurve: TypeAlias = Literal["convex", "concave"]
-KneeDirection: TypeAlias = Literal["decreasing", "increasing"]
+type KneeCurve = Literal["convex", "concave"]
+type KneeDirection = Literal["decreasing", "increasing"]
 
 
 @attrs.frozen
@@ -66,7 +66,7 @@ class NBinsSelector(Protocol):
         ...  # pragma: no cover -- a Protocol method has no body to run
 
 
-ScoreFunction: TypeAlias = Callable[[npt.NDArray[np.float64], CandidateFit], float]
+type ScoreFunction = Callable[[npt.NDArray[np.float64], CandidateFit], float]
 
 
 @attrs.frozen

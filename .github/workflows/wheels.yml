@@ -1,7 +1,7 @@
 name: Wheels
 
 # Build the wheels with cibuildwheel and the source distribution, and test each wheel.
-#   wheels: one job for each platform and architecture. cibuildwheel builds one abi3 wheel for CPython 3.11 and later,
+#   wheels: one job for each platform and architecture. cibuildwheel builds one abi3 wheel for CPython 3.12 and later,
 #           and one wheel for each free-threaded CPython, for manylinux and musllinux on Linux. It runs the unit tests
 #           of the package on each supported CPython ([tool.cibuildwheel] in pyproject.toml). No job waits for an arm64
 #           macOS runner, because GitHub often has none to give, and a release then fails for every platform. An Intel
